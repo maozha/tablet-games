@@ -1,6 +1,6 @@
 // Made by tools/build_sw.py. Do not change by hand.
 // Saves every file of the games on the tablet, then serves them from there: no internet needed.
-const VERSION = '2be73f78', BYTES = 8897963;
+const VERSION = '920ceb7b', BYTES = 8897961;
 const FILES = {
   "assets/icons/icon-180.png": ["0ee5171368c8e00e", 26689],
   "assets/icons/icon-192.png": ["35d361d9bbd2801d", 30633],
@@ -32,7 +32,7 @@ const FILES = {
   "js/games/town.js": ["a292b6d2550da4d9", 76581],
   "js/games/train.js": ["3a5329665a9082ae", 48470],
   "js/games/workshop.js": ["3828578b2dd170c8", 58597],
-  "js/grownups.js": ["744a019a74744ca7", 11116],
+  "js/grownups.js": ["85ca6e0a2ddc459d", 11114],
   "js/home.js": ["42451a1ace91b92b", 20616],
   "js/main.js": ["abafe05f3f38c19c", 1117],
   "js/playtime.js": ["ff865fea39348f80", 4503],
