@@ -8,6 +8,7 @@ import { pic, shadowPic, isBeast } from '../core/pics.js';
 import { sfx, say, cry, music, musicLevel, mouth, speaking } from '../core/audio.js';
 import { sky, clouds, backdrop, hill, tree, sunFace, bush, water } from '../core/scenery.js';
 import { markDone, progress } from '../core/levels.js';
+import { gearOf } from '../core/gear.js';
 
 export const ID = 'school';
 const COLS = ['#ff5d73', '#ff9b38', '#ffc42e', '#4ecb71', '#26bdb0', '#46a6f5', '#8f6cf5', '#ff83bd'];
@@ -27,6 +28,8 @@ function room(c, key, wall, floor, extra) {
 const panel = (c, x, y, w, h, col, r) => { rr(c, x - w / 2, y - h / 2 + 8, w, h, r || 32, 'rgba(50,30,90,.2)'); rr(c, x - w / 2, y - h / 2, w, h, r || 32, col || '#fffaf0'); };
 function cardBox(c, size, col) { put(c, sprite('scard' + size + (col || ''), size + 30, size + 36, q => { shade(q, 0, size / 2 + 4, size * .5, 10, .3); rr(q, -size / 2, -size / 2 + 7, size, size, size * .2, dark(col || '#e6efff', .22)); clay(q, rrPath(-size / 2, -size / 2, size, size, size * .2), col || '#e6efff', [-size / 2, -size / 2, size, size], { d: 3, k: .5 }); }, 1), 0, 0); }
 
+// The owl who runs the school.
+const teacher = (c, x, y, s, o) => critter(c, 'owl', x, y, s, Object.assign({ fit: 'cloak#6a5af0', hat: 'gradcap', glasses: 'roundglasses', gear: gearOf(ID) }, o));
 // ---------------------------------------------------------------- one lesson = a few rounds, then a party
 function lesson(home, L) {
   const n0 = LESSONS.indexOf(L), rounds = L.deal(), S = { k: 0, n: rounds.length }; let cur = null, busy = true; const fade = { a: 0, s: .9 };
@@ -35,7 +38,7 @@ function lesson(home, L) {
   async function done(line, hold) {
     if (ending) return; ending = true; await say(line === undefined ? YES[S.k % YES.length] : line); await wait(hold || .5); S.k++; ending = false;
     if (S.k < S.n) { busy = true; if (!L.keep) await tween(fade, { a: 0 }, .22, 'in'); next(); return; }
-    markDone(ID, n0); const o = { title: 'Hooray!', say: L.bye, who: L.who || 'owl', hat: L.hat, again: () => go(() => lesson(home, L), { col: L.col, name: ID }), map: () => openHub(home) }; if (n0 < LESSONS.length - 1) o.next = () => go(() => lesson(home, LESSONS[n0 + 1]), { col: LESSONS[n0 + 1].col, name: ID }); ui.party(o);
+    markDone(ID, n0); const o = { title: 'Hooray!', say: L.bye, draw(c, t, mood) { if (L.who && L.who !== 'owl') critter(c, L.who, 176, 146, 1.12, { t: t + .4, mood: 'joy', pose: 'dance', hat: L.hat, seed: 1 }); teacher(c, L.who && L.who !== 'owl' ? -74 : 0, 146, 1.5, { t, mood, pose: 'dance' }); }, again: () => go(() => lesson(home, L), { col: L.col, name: ID }), map: () => openHub(home) }; if (n0 < LESSONS.length - 1) o.next = () => go(() => lesson(home, LESSONS[n0 + 1]), { col: LESSONS[n0 + 1].col, name: ID }); ui.party(o);
   }
   return {
     enter() { music('school'); ui.corner(() => openHub(home), { icon: 'back', repeat: () => { if (cur) say(cur.again || cur.say); } }); (async () => { await wait(.4); if (L.hi) await say(L.hi); next(); })(); },
@@ -352,9 +355,10 @@ export function lines() {
 
 // ---------------------------------------------------------------- the treehouse
 function hub(home) {
-  const P = LESSONS.map((l, i) => ({ l, i, x: [196, 448, 752, 1004][i % 4], y: i < 4 ? 296 : 552, b: 0 })); let held = null;
+  const P = LESSONS.map((l, i) => ({ l, i, x: [196, 448, 752, 1004][i % 4], y: i < 4 ? 296 : 552, b: 0 })), T = { h: 560, joy: 0, sq: 0, idle: 0 }; let held = null;
+  const hop = () => { if (T.h) return; T.joy = 1.5; sfx.jump(); tween(T, { h: 46 }, .2, 'out').then(() => tween(T, { h: 0 }, .22, 'in')).then(() => { T.h = 0; T.sq = .22; tween(T, { sq: 0 }, .5, 'elastic'); }); };
   return {
-    enter() { music('school'); ui.corner(home); ui.capY = () => view.y + 136; say('Welcome to Treehouse School! Which lesson do you want to play?'); },
+    enter() { music('school'); ui.corner(home); ui.capY = () => view.y + 136; say('Welcome to Treehouse School! Which lesson do you want to play?'); wait(.4).then(() => tween(T, { h: 0 }, .9, 'out')).then(() => { T.h = 0; T.joy = 1.4; T.sq = .2; tween(T, { sq: 0 }, .5, 'elastic'); sfx.sparkle(); fx.stars(W / 2, 640, 12); }); },
     draw(c) {
       const t = clock.t, ok = progress(ID).done || {};
       backdrop(c, 'schoolhub', q => {
@@ -367,17 +371,17 @@ function hub(home) {
       for (const p of P) {
         const col = p.l.col, k = 1 + p.b * .08, sw = Math.sin(t * 1.4 + p.i) * .02; c.save(); c.translate(p.x, p.y); c.rotate(sw); c.scale(k, k);
         put(c, sprite('pod' + col, 270, 300, q => { const z = pen(q); q.translate(0, 16); shade(q, 0, 104, 96, 18, .35); z.r(-94, -70, 188, 160, 34, '#e9b777').fr(-94, -20, 188, 5, 0, 'rgba(120,70,30,.16)').fr(-94, 30, 188, 5, 0, 'rgba(120,70,30,.16)').p('M -124 -50 C -80 -84 -30 -128 0 -144 C 30 -128 80 -84 124 -50 C 128 -40 116 -34 106 -38 C 60 -56 -60 -56 -106 -38 C -116 -34 -128 -40 -124 -50 Z', col).e(0, 20, 72, 66, '#fff6e2').r(-108, 82, 216, 20, 10, '#a8713f'); }, 1), 0, 0);
-        c.save(); c.translate(0, 34); p.l.icon(c, 108); c.restore(); if (ok[p.i]) { put(c, sprite('podstar', 60, 60, q => pen(q).s(0, 0, 27, '#ffe45c', { inner: .55 })), 84, -52, 1, Math.sin(t * 2 + p.i) * .2); } c.restore();
+        c.save(); c.translate(0, 34); p.l.icon(c, 108); c.restore(); if (ok[p.i]) { for (let k = 0; k < 9; k++) { const u = k / 4 - 1, on = (Math.floor(t * 2.4) + k + p.i) % 3 === 0, lx = u * 112, ly = -40 - Math.cos(u * 1.5) * 74 + 6, q = ['#ff5d73', '#ffd43b', '#5fce62', '#46a6f5', '#c78bff'][k % 5]; if (on) glow(c, lx, ly, 17, q, .9); circ(c, lx, ly, 5.4, on ? '#fff' : light(q, .2)); } put(c, sprite('podstar', 60, 60, q => pen(q).s(0, 0, 27, '#ffe45c', { inner: .55 })), 84, -52, 1, Math.sin(t * 2 + p.i) * .2); } c.restore();
       }
-      critter(c, 'owl', W / 2, 792, 1.1, { t, hat: 'tophat', glasses: 'glasses', talk: speaking() ? mouth() : 0, pose: speaking() ? 'wave' : 'stand' });
+      const air = T.h > 4; if (air) shade(c, W / 2, 790, 50, 12, .3); teacher(c, W / 2 + (T.h > 60 ? Math.sin(T.h / 60) * 40 : 0), 792 - T.h, 1.2, { t, sq: T.sq, mood: T.joy > 0 ? 'star' : 'happy', noShadow: air, talk: speaking() ? mouth() : 0, pose: air || T.joy > 0 ? 'cheer' : speaking() ? 'wave' : 'stand' });
     },
-    update(dt) { for (const p of P) p.b = Math.max(0, p.b - dt * 3); },
-    down(p) { held = P.find(q => Math.abs(q.x - p.x) < 108 && Math.abs(q.y - p.y) < 112); if (held) held.b = 1; else if (Math.hypot(p.x - W / 2, p.y - 710) < 80) cry('owl'); },
+    update(dt) { T.joy = Math.max(0, T.joy - dt); T.idle += dt; if (T.idle > 8) { T.idle = 0; hop(); } for (const p of P) p.b = Math.max(0, p.b - dt * 3); },
+    down(p) { held = P.find(q => Math.abs(q.x - p.x) < 108 && Math.abs(q.y - p.y) < 112); if (held) held.b = 1; else if (Math.hypot(p.x - W / 2, p.y - 710) < 90) { cry('owl'); hop(); fx.hearts(W / 2, 600, 4); } },
     up(p) { const h = held; held = null; if (h && Math.hypot(h.x - p.x, h.y - p.y) < 150) { sfx.good(); fx.stars(h.x, h.y, 8); go(() => lesson(home, h.l), { x: h.x, y: h.y, col: h.l.col, name: ID }); } }, P
   };
 }
 const openHub = home => go(() => hub(home), { col: '#4eb85c', name: ID });
 export const start = home => hub(home);
 export { lesson, LESSONS };
-export function badge(c, t) { tree(c, 0, 62, .52, 0); critter(c, 'owl', 0, 48, .5, { t, hat: 'tophat', pose: 'wave' }); prop(c, 'book', -56, 34, 38, -.2); prop(c, 'pencil', 58, 30, 42, .2); }
+export function badge(c, t) { tree(c, 0, 62, .52, 0); teacher(c, 0, 52, .54, { t, pose: 'wave' }); prop(c, 'book', -56, 34, 38, -.2); prop(c, 'pencil', 58, 30, 42, .2); }
 export { irnd, water, lerp };

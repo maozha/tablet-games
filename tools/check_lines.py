@@ -2,7 +2,7 @@
 import json, re, glob, io
 have = {s for s, _ in json.load(io.open('.dev/lines.json', encoding='utf-8'))['lines']}
 miss = {}
-for f in glob.glob('js/games/*.js') + ['js/home.js', 'js/playtime.js']:
+for f in glob.glob('js/games/*.js') + glob.glob('js/core/*.js') + ['js/home.js', 'js/playtime.js']:
     src = io.open(f, encoding='utf-8').read()
     for m in re.finditer(r"(?:say|sayAll)\(", src):
         depth, i = 1, m.end()

@@ -5,6 +5,7 @@ import { home, goHome } from './home.js';
 import { watchTime } from './playtime.js';
 import { saveOffline, isAndroid } from './pwa.js';
 import './core/ui.js';
+import './core/party.js';
 
 const DEV = location.port === '8377'; // the development server (tools/devserver.py)
 engine.onFirstTouch(unlock);

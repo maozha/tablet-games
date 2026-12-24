@@ -49,7 +49,7 @@ export function openGrownups(games, changed) {
 
   // ---- sound
   const tablet = 'speechSynthesis' in window;
-  const sound = el('section', null, el('h2', null, 'Sound and words'), flip('music', 'Music'), flip('sfx', 'Sound effects'), flip('voice', 'Storyteller', 'Reads every task aloud. Children who cannot read yet need this.'), flip('words', 'Words on the screen', 'Shows what the storyteller says.'), tablet ? flip('tablet', 'Use this tablet’s own voice', 'If you prefer it to the recorded one.', () => say('Welcome to Wonder Islands!')) : null);
+  const sound = el('section', null, el('h2', null, 'Sound and words'), flip('music', 'Music'), flip('sfx', 'Sound effects'), flip('voice', 'Storyteller', 'Reads every task aloud. Children who cannot read yet need this.'), flip('words', 'Words on the screen', 'Shows what the storyteller says.'), tablet ? flip('tablet', 'Use this tablet’s own voice', 'If you prefer it to the recorded one.', () => say('Welcome to Wonder Islands! Tap an island to play.')) : null);
 
   // ---- time
   const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Play time' }), left = el('small'), times = [0, 15, 20, 30, 45, 60];

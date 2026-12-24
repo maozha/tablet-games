@@ -9,6 +9,7 @@ import { sfx, say, music, mouth, speaking } from '../core/audio.js';
 import { sky, clouds, backdrop, hill, tree, bush, meadow, sunFace, stars } from '../core/scenery.js';
 import { levelMap, markDone } from '../core/levels.js';
 import { beep } from '../core/cast.js';
+import { gearOf } from '../core/gear.js';
 
 export const ID = 'robot';
 // Map: S start, G home, o grass, # rock, s seed bed, * star, k key, g gate, 1 magic tunnel.
@@ -209,7 +210,7 @@ function level(home, idx) {
     done = true; cur = -1; bot.mood = 'joy'; bot.arms = 2.5; sfx.good(); markDone(ID, idx);
     for (let i = 0; i < 3; i++) { tween(bot, { h: 46 }, .17, 'out').then(() => tween(bot, { h: 0 }, .17, 'in')); await wait(.36); }
     const lines = ['You did it! You are a real coder!', 'Beep boop! Great thinking!', 'Your plan worked!', 'Super coding! Beep loves it!'];
-    ui.party({ title: 'Beep boop!', say: idx === LEVELS.length - 1 ? 'You finished every garden! You are a super coder!' : lines[idx % 4], draw: (c, t) => beep(c, 0, 140 - Math.abs(Math.sin(t * 5)) * 26, 2, { t, mood: 'joy', arms: 2.3 + Math.sin(t * 10) * .3 }), next: idx + 1 < LEVELS.length ? () => go(() => level(home, idx + 1), { col: '#27c3b8', name: ID }) : () => go(() => dance(home), { col: '#8f6cf5', name: ID }), again: () => go(() => level(home, idx), { col: '#27c3b8', name: ID }), map: () => openMap(home) });
+    ui.party({ title: 'Beep boop!', say: idx === LEVELS.length - 1 ? 'You finished every garden! You are a super coder!' : lines[idx % 4], draw: (c, t, mood) => { const h = Math.abs(Math.sin(t * 5)) * 26; shade(c, 0, 146, 100 - h, 20, .3); beep(c, 0, 142 - h, 1.95, { t, mood, h: 0, noShadow: true, arms: 2.3 + Math.sin(t * 10) * .3, gear: gearOf(ID) }); }, next: idx + 1 < LEVELS.length ? () => go(() => level(home, idx + 1), { col: '#27c3b8', name: ID }) : () => go(() => dance(home), { col: '#8f6cf5', name: ID }), again: () => go(() => level(home, idx), { col: '#27c3b8', name: ID }), map: () => openMap(home) });
   }
   const hitSlot = (x, y, k) => slots.find(s => Math.abs(s.x - x) < size / 2 + k && Math.abs(s.y - y) < size / 2 + k);
   return {
@@ -240,7 +241,7 @@ function level(home, idx) {
           if (ch === '1') { c.save(); c.translate(px, py); c.scale(z, z * .72); c.rotate(t * 1.4); put(c, sprite('swirl', 90, 90, q => { circ(q, 0, 0, 38, '#6a3fd0'); q.lineCap = 'round'; for (let i = 0; i < 3; i++) { q.rotate(TAU / 3); q.strokeStyle = ['#b79bff', '#ff9fd8', '#8fe8ff'][i]; q.lineWidth = 8; q.beginPath(); for (let a = 0; a < 4.2; a += .2) { const r = 4 + a * 7; if (a) q.lineTo(Math.cos(a) * r, Math.sin(a) * r); else q.moveTo(r, 0); } q.stroke(); } }, z), 0, 0); c.restore(); }
           if (ch === 's') { const f = flowers[k]; if (f) { shade(c, px, py + 8, 26 * z, 8, .25); prop(c, f.col, px, py - 34 * z * f.u, 92 * z * Math.max(.02, f.u)); } else { prop(c, 'sprout', px, py - 8 * z, 50 * z, Math.sin(t * 2 + x) * .05); if (!running && Math.sin(t * 1.6 + x * 2) > .2) prop(c, 'drop', px + 26 * z, py - 44 * z + b, 24 * z); } }
         }
-        const by = Math.round((bot.y - oy) / TH / z); if (by === y) { c.save(); c.translate(bot.x, bot.y + 12 * z); c.scale(bot.sc, bot.sc); beep(c, 0, 0, .82 * z, { t, mood: bot.mood, dir: bot.dir, h: bot.h, sq: bot.sq, arms: bot.arms, spin: bot.spin || undefined, talk: speaking() && !running ? mouth() : 0 }); if (key) prop(c, 'key', 44 * z, -86 * z - bot.h, 34 * z, -.6); c.restore(); }
+        const by = Math.round((bot.y - oy) / TH / z); if (by === y) { c.save(); c.translate(bot.x, bot.y + 12 * z); c.scale(bot.sc, bot.sc); beep(c, 0, 0, .82 * z, { t, gear: gearOf(ID), wing: .6, mood: bot.mood, dir: bot.dir, h: bot.h, sq: bot.sq, arms: bot.arms, spin: bot.spin || undefined, talk: speaking() && !running ? mouth() : 0 }); if (key) prop(c, 'key', 44 * z, -86 * z - bot.h, 34 * z, -.6); c.restore(); }
       }
       // ----- the program strip
       tray(c);
@@ -301,7 +302,7 @@ function dance(home) {
       for (let i = 0; i < 6; i++) { const a = Math.sin(t * 1.3 + i * 1.7) * .5, x = view.x + view.w * (i + .5) / 6; c.save(); c.translate(x, view.y - 20); c.rotate(a); const g = c.createLinearGradient(0, 0, 0, 620); const k = ['#ff6f91', '#ffe45c', '#6fe3ff', '#8f6cf5', '#7dff8a', '#ff9b38'][i]; g.addColorStop(0, alpha(k, party ? .55 : .26)); g.addColorStop(1, alpha(k, 0)); c.fillStyle = g; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-90, 620); c.lineTo(90, 620); c.lineTo(8, 0); c.fill(); c.restore(); }
       for (let y = 0; y < 3; y++) for (let x = 0; x < 9; x++) { const k = Math.floor(t * (party ? 5 : 1.4)) + x * 3 + y * 5, col = ['#ff6f91', '#ffcf33', '#46a6f5', '#8f6cf5', '#4ecb71'][k % 5], sk = (x - 4) * (92 + y * 10); c.fillStyle = alpha(col, .85); c.beginPath(); const y0 = 430 + y * 44, w0 = 92 + y * 10, w1 = w0 + 10; c.moveTo(W / 2 + sk - w0 / 2 + 3, y0); c.lineTo(W / 2 + sk + w0 / 2 - 3, y0); c.lineTo(W / 2 + (x - 4) * w1 + w1 / 2 - 3, y0 + 40); c.lineTo(W / 2 + (x - 4) * w1 - w1 / 2 + 3, y0 + 40); c.closePath(); c.fill(); }
       for (const [k, x, y] of band) critter(c, k, x, y, .95, { t: t + x, mood: party ? 'joy' : 'happy', pose: party ? 'dance' : 'stand', flip: x > 600 ? -1 : 1 });
-      c.save(); c.translate(W / 2 + bot.x, 505 - bot.h); if (bot.rot) { c.translate(0, -110); c.rotate(bot.rot); c.translate(0, 110); } beep(c, 0, 0, 1.75, { t, mood: bot.mood, sq: bot.sq, arms: bot.arms, spin: bot.spin || undefined, noShadow: bot.h > 10 }); c.restore();
+      c.save(); c.translate(W / 2 + bot.x, 505 - bot.h); if (bot.rot) { c.translate(0, -110); c.rotate(bot.rot); c.translate(0, 110); } beep(c, 0, 0, 1.75, { t, gear: gearOf(ID), mood: bot.mood, sq: bot.sq, arms: bot.arms, spin: bot.spin || undefined, noShadow: bot.h > 10 }); c.restore();
       tray(c);
       for (let i = 0; i < N; i++) { slotBox(c, sx(i), yS(), 78); if (cur === i) { c.lineWidth = 7; c.strokeStyle = '#ff5d73'; c.stroke(rrPath(sx(i) - 44, yS() - 44, 88, 88, 24)); } const m = MOVES.find(q => q[0] === prog[i]); if (m && !(drag && drag.from === i)) block(c, '', sx(i), yS(), 78, { col: m[1], icon: m[2], sc: cur === i ? 1.12 : 1 }); }
       const lx = sx(N - 1) + 78; circ(c, lx, yS() + 4, 34, '#6b45c4'); circ(c, lx, yS(), 34, '#8f6cf5'); text(c, loops, lx, yS() - 5, 28, { col: '#fff', out: '#4a2a9a', ow: 8 }); icon(c, 'again', lx, yS() + 21, 22);
@@ -324,7 +325,7 @@ export function map(home) {
     id: ID, title: "Beep's Garden", n: LEVELS.length, per: 10, col: '#27b3a8', song: 'robot', home, dy: 6, hello: "Welcome to Beep's Garden! Help Beep with your code.",
     back: garden, play: i => level(home, i),
     extra: [{ x: () => W / 2, y: () => view.b - 60, w: 330, h: 72, icon: 'music', label: 'Dance party', col: '#a06cf5', fn: () => go(() => dance(home), { col: '#8f6cf5', name: ID }) }],
-    over(c, t) { beep(c, view.x + 120, view.b - 26, 1.05, { t, mood: 'joy', arms: 2.3 + Math.sin(t * 8) * .3 }); }
+    hero: (c, x, y, k, o) => beep(c, x, y, .5 * k, Object.assign({ gear: gearOf(ID), h: o.air ? 6 : 0, arms: o.pose === 'cheer' ? 2.4 + Math.sin(o.t * 12) * .3 : undefined }, o))
   });
 }
 export const start = home => map(home);
@@ -332,5 +333,5 @@ export const start = home => map(home);
 export const lines = () => LEVELS.map(l => l.tip).concat(['Put some blocks in first!', 'The gate is locked! Get the key first.', 'Whoa! No garden there. Change the red block.', 'Bonk! Something is in the way. Change the red block.', 'Almost! A seed is still thirsty.', 'Almost! There is still a star to get.', 'Good try! Beep is not home yet. What is missing?', 'Tap the loop number.', 'Looks good! Press Go!',
   'You do not need this block. Tap it away.', 'Try this block here.', 'You did it! You are a real coder!', 'Beep boop! Great thinking!', 'Your plan worked!', 'Super coding! Beep loves it!', 'You finished every garden! You are a super coder!', 'One time.', 'Two times.', 'Three times.', 'Four times.', 'Five times.', 'Pick some dance moves first!',
   'What a dance! Bravo!', 'Everybody loves your dance!', 'Beep loves to boogie!', 'Dance party! Make your own dance for Beep. Then press Go!', "Welcome to Beep's Garden! Help Beep with your code."]);
-export function badge(c, t) { const u = (t * .5) % 1; put(c, tile('a'), -46, 34, .72); put(c, tile('soil'), 30, 34, .72); prop(c, 'sunflower', 34, 8, 62); beep(c, -46, 32 - Math.abs(Math.sin(u * TAU)) * 8, .62, { t, mood: 'joy', dir: 'right' }); }
+export function badge(c, t) { const u = (t * .5) % 1; put(c, tile('a'), -46, 34, .72); put(c, tile('soil'), 30, 34, .72); prop(c, 'sunflower', 34, 8, 62); beep(c, -46, 32 - Math.abs(Math.sin(u * TAU)) * 8, .66, { t, mood: 'joy', dir: 'right', gear: gearOf(ID) }); }
 export { kill, lerp, oval, bush, level };

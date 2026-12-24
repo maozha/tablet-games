@@ -40,7 +40,7 @@ export class Geo {
     for (let i = 0; i + 1 < R.length; i++) for (let j = 0; j < seg; j++) { const m = (j + 1) % seg; this.q(R[i][j], R[i][m], R[i + 1][m], R[i + 1][j]); }
     if (cap !== false) { const top = rings[rings.length - 1], c = this.p(x, top[1], z, 0, 1, 0, k), ids = []; for (let j = 0; j < seg; j++) { const u = j / seg * Math.PI * 2; ids.push(this.p(x + Math.cos(u) * top[0], top[1], z + Math.sin(u) * top[0], 0, 1, 0, k)); } for (let j = 0; j < seg; j++) this.t(c, ids[j], ids[(j + 1) % seg]); } return this;
   }
-  stud(x, y, z, k, r) { r = r || .3; return this.lathe(x, z, [[r, y - .02], [r, y + .15], [r - .05, y + .2]], 14, k); }
+  stud(x, y, z, k, r, seg) { r = r || .3; return this.lathe(x, z, [[r, y - .02], [r, y + .15], [r - .045, y + .195]], seg || 20, k); }
   ball(x, y, z, rx, ry, rz, k, seg) { seg = seg || 14; const H = Math.round(seg * .6), R = []; for (let i = 0; i <= H; i++) { const a = -Math.PI / 2 + i / H * Math.PI, ids = []; for (let j = 0; j < seg; j++) { const u = j / seg * Math.PI * 2, nx = Math.cos(a) * Math.cos(u), ny = Math.sin(a), nz = Math.cos(a) * Math.sin(u), l = Math.hypot(nx / rx, ny / ry, nz / rz); ids.push(this.p(x + nx * rx, y + ny * ry, z + nz * rz, nx / rx / l, ny / ry / l, nz / rz / l, k)); } R.push(ids); } for (let i = 0; i < H; i++) for (let j = 0; j < seg; j++) this.q(R[i][j], R[i][(j + 1) % seg], R[i + 1][(j + 1) % seg], R[i + 1][j]); return this; }
   // run fn over the points added since `from` (used to turn a shape on its side)
   turn(from, fn) { for (let i = from; i < this.n; i++) { const o = i * 10, p = fn(this.v[o], this.v[o + 1], this.v[o + 2]), q = fn(this.v[o + 3], this.v[o + 4], this.v[o + 5]); for (let j = 0; j < 3; j++) { this.v[o + j] = p[j]; this.v[o + 3 + j] = q[j]; } } return this; }
@@ -49,7 +49,7 @@ const cc = (h, a) => { const c = rgb(h); return [c[0] / 255, c[1] / 255, c[2] / 
 export { cc as colour };
 
 // ================================================================ drawing
-const VS = 'attribute vec3 p;attribute vec3 n;attribute vec4 k;uniform mat4 M,V,L;varying vec3 vN,vP;varying vec4 vK,vS;void main(){vec4 w=M*vec4(p,1.);vP=w.xyz;vN=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;vK=k;vS=L*w;gl_Position=V*w;}';
+const VS = 'attribute vec3 p;attribute vec3 n;attribute vec4 k;uniform mat4 M,V,L;varying vec3 vN,vP;varying vec4 vK,vS;void main(){vec4 w=M*vec4(p,1.);vP=w.xyz;vN=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;vK=k;vS=L*(w+vec4(normalize(vN)*.05,0.));gl_Position=V*w;}';
 const FS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -58,12 +58,13 @@ precision mediump float;
 #endif
 varying vec3 vN,vP;varying vec4 vK,vS;uniform vec4 C;uniform vec3 E,D;uniform float G,S;uniform sampler2D T;
 float dep(vec2 u){return dot(texture2D(T,u),vec4(1.,1./255.,1./65025.,1./16581375.));}
-float shade(float nl){vec3 s=vS.xyz/vS.w*.5+.5;if(s.x<.01||s.x>.99||s.y<.01||s.y>.99||s.z>1.)return 1.;float b=.0007+.0022*(1.-nl),z=s.z-b,a=0.;const float k=1./1024.;
-for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)a+=step(z,dep(s.xy+vec2(float(i),float(j))*k*1.3));return a/9.;}
-void main(){vec3 N=normalize(vN),W=normalize(E-vP);if(dot(N,W)<0.)N=-N;float nl=max(dot(N,D),0.);float s=S>.5?shade(nl):1.;
+float shade(float nl){vec3 s=vS.xyz/vS.w*.5+.5;if(s.x<.01||s.x>.99||s.y<.01||s.y>.99||s.z>1.)return 1.;const float k=1./1024.;float z=s.z-.0005-.0012*(1.-nl);vec2 q=s.xy*1024.,f=fract(q),o=(floor(q)+.5)*k;vec3 w=vec3(1.-f.x,1.,f.x);
+return (dot(w,vec3(step(z,dep(o+vec2(-k,-k))),step(z,dep(o+vec2(0.,-k))),step(z,dep(o+vec2(k,-k)))))*(1.-f.y)
++dot(w,vec3(step(z,dep(o+vec2(-k,0.))),step(z,dep(o)),step(z,dep(o+vec2(k,0.)))))+dot(w,vec3(step(z,dep(o+vec2(-k,k))),step(z,dep(o+vec2(0.,k))),step(z,dep(o+vec2(k,k)))))*f.y)*.25;}
+void main(){vec3 N=normalize(vN),W=normalize(E-vP);if(dot(N,W)<0.)N=-N;float nl=max(dot(N,D),0.);float s=S>.5&&(nl>0.||G<-.5)?shade(nl):1.;
 if(G<-.5){gl_FragColor=vec4(vec3(.13,.07,.32)*(1.-s)*.34,(1.-s)*.34);return;}
 vec3 b=mix(C.rgb,vK.rgb,vK.a);b*=b;vec3 am=mix(vec3(.40,.34,.46),vec3(.62,.68,.80),N.y*.5+.5);vec3 c=b*(am*.78+vec3(1.02,.96,.84)*nl*(.18+.82*s)*.92);
-vec3 H=normalize(D+W);float sp=pow(max(dot(N,H),0.),70.)*.42*(.25+.75*s);float fr=pow(1.-max(dot(N,W),0.),4.);c+=vec3(sp)+vec3(.55,.68,.95)*fr*.16;c=sqrt(c);c=mix(c,vec3(1.),G);gl_FragColor=vec4(c*C.a,C.a);}`;
+vec3 H=normalize(D+W);float hh=max(dot(N,H),0.),sp=(pow(hh,80.)*.46+pow(hh,14.)*.09)*(.2+.8*s);float fr=pow(1.-max(dot(N,W),0.),4.);c+=vec3(sp)+vec3(.55,.68,.95)*fr*.16;c=sqrt(c);c=mix(c,vec3(1.),G);gl_FragColor=vec4(c*C.a,C.a);}`;
 const VD = 'attribute vec3 p;uniform mat4 M,V;varying float z;void main(){gl_Position=V*M*vec4(p,1.);z=gl_Position.z*.5+.5;}';
 const FD = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH

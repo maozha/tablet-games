@@ -129,6 +129,7 @@ export function resize() {
 // ---------------------------------------------------------------- touch
 const ptrs = new Map();
 export const pointers = ptrs;
+export const finger = { x: W / 2, y: H / 2, t: -99 }; // the last touch, so that everybody can look at it
 const toStage = (cx, cy) => [view.x + cx / view.s, view.y + cy / view.s];
 function send(kind, p) {
   if (wipe.on && wipe.dir < 0) return;
@@ -138,12 +139,12 @@ function send(kind, p) {
 export function ptrDown(id, cx, cy) {
   const [x, y] = toStage(cx, cy);
   const p = { id, x, y, sx: x, sy: y, px: x, py: y, t0: clock.t, moved: 0, owner: null };
-  ptrs.set(id, p); send('down', p);
+  finger.x = x; finger.y = y; finger.t = clock.t; ptrs.set(id, p); send('down', p);
 }
 export function ptrMove(id, cx, cy) {
   const p = ptrs.get(id); if (!p) return;
   const [x, y] = toStage(cx, cy);
-  p.px = p.x; p.py = p.y; p.x = x; p.y = y; p.moved = Math.max(p.moved, Math.hypot(x - p.sx, y - p.sy));
+  p.px = p.x; p.py = p.y; p.x = finger.x = x; p.y = finger.y = y; finger.t = clock.t; p.moved = Math.max(p.moved, Math.hypot(x - p.sx, y - p.sy));
   send('move', p);
 }
 export function ptrUp(id) { const p = ptrs.get(id); if (!p) return; ptrs.delete(id); send('up', p); }

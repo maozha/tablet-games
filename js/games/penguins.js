@@ -8,6 +8,7 @@ import { prop } from '../core/props.js';
 import { sfx, say, music, mouth, speaking } from '../core/audio.js';
 import { sky, clouds, stars, backdrop, water } from '../core/scenery.js';
 import { levelMap, markDone } from '../core/levels.js';
+import { gearOf } from '../core/gear.js';
 
 export const ID = 'ice';
 // o = ice, # = snow rock, T = thick ice (sinks after two hops), f = fish (hop again), P = you, A B C = rivals
@@ -107,7 +108,9 @@ export function icePlace(c, t, far) {
   water(c, 262, t, '#38a4e4', { rows: 5, gap: 118, amp: 5 });
 }
 // A penguin friend with its own outfit.
-export function peng(c, who, x, y, s, o) { const f = FOES[who] || { scarf: '#ff5d73' }; critter(c, 'penguin', x, y, s, Object.assign({ scarf: f.scarf, hat: f.hat, glasses: f.glasses }, o)); }
+// The child's own penguin wears flying goggles and the presents (not in a game for two, where the scarves tell who is who).
+const YOU = { scarf: '#ff5d73', hat: 'goggles' };
+export function peng(c, who, x, y, s, o) { const f = FOES[who] || YOU; if (f === YOU && !(o && o.gear)) o = Object.assign({}, o, { gear: gearOf(ID) }); critter(c, 'penguin', x, y, s, Object.assign({ scarf: f.scarf, hat: f.hat, glasses: f.glasses }, o)); }
 
 // ---------------------------------------------------------------- the game
 function match(home, idx, duo) {
@@ -191,10 +194,10 @@ function match(home, idx, duo) {
     over = true; const p = pens[w]; p.pose = 'dance'; p.mood = 'joy';
     await wait(.7);
     const again = () => go(() => match(home, idx, duo), { col: '#2f8fd6', name: ID });
-    if (duo) return ui.party({ title: w ? 'Blue wins!' : 'Red wins!', say: w ? 'The blue scarf wins! Well played, both of you!' : 'The red scarf wins! Well played, both of you!', draw: (c, t) => peng(c, w ? 'pebble' : 'you', 0, 145, 1.6, { t, mood: 'joy', pose: 'dance' }), again: () => go(() => match(home, idx + 1, true), { col: '#2f8fd6', name: ID }), map: () => openMap(home) });
+    if (duo) return ui.party({ title: w ? 'Blue wins!' : 'Red wins!', say: w ? 'The blue scarf wins! Well played, both of you!' : 'The red scarf wins! Well played, both of you!', noGift: true, draw: (c, t, mood) => { peng(c, w ? 'you' : 'pebble', 172, 146, 1.05, { t: t + 1, mood: 'joy', pose: 'dance', gear: [] }); peng(c, w ? 'pebble' : 'you', -60, 145, 1.6, { t, mood, pose: 'dance', gear: [] }); }, again: () => go(() => match(home, idx + 1, true), { col: '#2f8fd6', name: ID }), map: () => openMap(home) });
     if (w === 0) {
       markDone(ID, idx); LOST[idx] = 0;
-      ui.party({ title: 'You win!', say: pick(['You win! What clever hopping!', 'Last penguin standing! Hooray!', 'You planned that so well!']), draw: (c, t) => peng(c, 'you', 0, 145, 1.6, { t, mood: 'joy', pose: 'dance' }), next: idx + 1 < LEVELS.length ? () => go(() => match(home, idx + 1), { col: '#2f8fd6', name: ID }) : null, again, map: () => openMap(home) });
+      ui.party({ title: 'You win!', say: pick(['You win! What clever hopping!', 'Last penguin standing! Hooray!', 'You planned that so well!']), draw: (c, t, mood) => { LEVELS[idx].foes.forEach((k, i) => peng(c, k, i % 2 ? -205 : 205, 146, 1, { t: t + 1 + i, mood: 'joy', pose: 'dance' })); peng(c, 'you', 0, 145, 1.6, { t, mood, pose: 'dance' }); }, next: idx + 1 < LEVELS.length ? () => go(() => match(home, idx + 1), { col: '#2f8fd6', name: ID }) : null, again, map: () => openMap(home) });
     } else {
       LOST[idx] = (LOST[idx] || 0) + 1;
       await say(pick(['Splash! That was close. Look for the side with more ice!', 'Plop! That is part of the fun. Try a different way!']));
@@ -236,13 +239,13 @@ function match(home, idx, duo) {
         const y = p.y + 6 + (tile ? Math.sin(t * 1.6 + tile.bob) * 2.4 + (tile.dy < 100 ? tile.dy : 0) : 0);
         if (p.h > 4) shade(c, p.x, y, 34 * zoom, 10 * zoom, .3);
         if (act && !busy) { c.globalAlpha = .75; c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.ellipse(p.x, y, 44 * zoom, 17 * zoom, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; }
-        if (p.wet) { const wy = y + 22 + Math.sin(t * 2.4) * 4; c.save(); c.beginPath(); c.rect(p.x - 120, wy - 260, 240, 248); c.clip(); peng(c, who[p.k], p.x, wy + 26, s, { t, mood: p.mood, pose: p.pose, flip: p.flip, seed: p.seed, noShadow: true }); c.restore(); c.save(); c.translate(p.x, wy - 13); c.scale(zoom, zoom); c.lineWidth = 17; c.strokeStyle = '#ff6f91'; c.beginPath(); c.ellipse(0, 0, 42, 13, 0, 0, Math.PI); c.stroke(); c.lineWidth = 17; c.strokeStyle = '#fff'; for (const a of [.35, 1.35, 2.4]) { c.beginPath(); c.ellipse(0, 0, 42, 13, 0, a, a + .36); c.stroke(); } c.restore(); continue; }
+        if (p.wet) { const wy = y + 22 + Math.sin(t * 2.4) * 4; c.save(); c.beginPath(); c.rect(p.x - 120, wy - 260, 240, 248); c.clip(); peng(c, who[p.k], p.x, wy + 26, s, { t, mood: p.mood, pose: p.pose, flip: p.flip, seed: p.seed, noShadow: true, gear: duo ? [] : null }); c.restore(); c.save(); c.translate(p.x, wy - 13); c.scale(zoom, zoom); c.lineWidth = 17; c.strokeStyle = '#ff6f91'; c.beginPath(); c.ellipse(0, 0, 42, 13, 0, 0, Math.PI); c.stroke(); c.lineWidth = 17; c.strokeStyle = '#fff'; for (const a of [.35, 1.35, 2.4]) { c.beginPath(); c.ellipse(0, 0, 42, 13, 0, a, a + .36); c.stroke(); } c.restore(); continue; }
         const talk = cheer && who[p.k] === cheer && speaking() ? mouth() : 0;
-        peng(c, who[p.k], p.x, y - p.h - bounce, s, { t, mood: p.mood, pose: p.fly ? 'cheer' : p.pose, flip: p.flip, sq: p.sq, seed: p.seed, noShadow: p.h > 4, talk });
+        peng(c, who[p.k], p.x, y - p.h - bounce, s, { t, mood: p.mood, pose: p.fly ? 'cheer' : p.pose, flip: p.flip, sq: p.sq, seed: p.seed, noShadow: p.h > 4, talk, gear: duo ? [] : null });
         if (thinking && act) bubble(c, p.x + 46, y - 150 * zoom, t);
       }
       // whose turn
-      const seat = (k, x, flip) => { const on = k === turn && !over, r = on ? 46 : 38; c.save(); c.translate(x, view.b - 64); if (on) glow(c, 0, 0, 92, '#ffe45c', .8); circ(c, 0, 4, r + 6, 'rgba(20,70,140,.35)'); circ(c, 0, 0, r + 6, on ? '#ffd23b' : '#ffffff'); circ(c, 0, 0, r, '#a5e0fb'); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); peng(c, who[k], 0, r * (FOES[who[k]] ? 2.95 : 2.55), r / 45, { t, flip, noShadow: true, mood: pens[k].wet ? 'joy' : on ? 'happy' : 'happy', seed: k }); c.restore(); };
+      const seat = (k, x, flip) => { const on = k === turn && !over, r = on ? 46 : 38; c.save(); c.translate(x, view.b - 64); if (on) glow(c, 0, 0, 92, '#ffe45c', .8); circ(c, 0, 4, r + 6, 'rgba(20,70,140,.35)'); circ(c, 0, 0, r + 6, on ? '#ffd23b' : '#ffffff'); circ(c, 0, 0, r, '#a5e0fb'); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip(); peng(c, who[k], 0, r * (FOES[who[k]] ? 2.95 : 2.55), r / 45, { t, flip, noShadow: true, mood: pens[k].wet ? 'joy' : 'happy', seed: k, gear: [] }); c.restore(); };
       seat(0, view.x + 70, 1);
       const rs = who.length - 1; for (let k = 1; k <= rs; k++) seat(k, duo ? view.r - 70 : view.x + 70 + k * 112, duo ? -1 : 1);
       if (duo) for (let k = 0; k < 2; k++) text(c, names[k], k ? view.r - 70 : view.x + 70, view.b - 134, 20, { col: '#fff', out: k ? '#2f78c4' : '#d23a4c', ow: 8 });
@@ -265,7 +268,8 @@ export function map(home) {
     back(c, t) { icePlace(c, t); },
     play: i => match(home, i),
     extra: [{ x: () => W / 2, y: () => view.b - 66, w: 330, h: 74, icon: 'two', label: 'Two players', col: '#ff6f91', fn: () => go(() => match(home, 0, true), { col: '#ff6f91', name: ID }) }],
-    over(c, t) { peng(c, 'you', view.x + 110, view.b - 26, .95, { t, pose: 'wave', mood: 'joy' }); peng(c, 'pebble', view.r - 110, view.b - 26, .95, { t: t + 1, flip: -1 }); },
+    hero: (c, x, y, k, o) => peng(c, 'you', x, y, .43 * k, o),
+    over(c, t) { peng(c, 'granny', view.x + 110, view.b - 26, .9, { t, pose: Math.sin(t * .6) > .4 ? 'wave' : 'stand' }); peng(c, 'pebble', view.r - 110, view.b - 26, .9, { t: t + 1, flip: -1, pose: Math.sin(t * .5 + 2) > .5 ? 'wave' : 'stand' }); },
     art(c, i, x, y, ok) { const f = FOES[LEVELS[i].foes[LEVELS[i].foes.length - 1]]; c.save(); c.beginPath(); c.arc(x, y - 1, 35, 0, TAU); c.fillStyle = ok ? '#ffe9b0' : '#cdeeff'; c.fill(); c.clip(); critter(c, 'penguin', x, y + 82, .72, { t: clock.t, hat: f.hat, glasses: f.glasses, scarf: f.scarf, noShadow: true, seed: i }); c.restore(); text(c, i + 1, x - 30, y + 32, 22, { col: '#fff', out: dark(ok ? '#ffb52e' : '#3f8fe0', .45), ow: 9 }); }
   });
 }

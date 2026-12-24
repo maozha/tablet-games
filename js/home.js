@@ -1,6 +1,6 @@
 // The home screen: ten floating islands, one for every game.
 import { TAU, INK, clamp, lerp, rnd, pick, pen, sprite, put, shade, glow, circ, oval, light, dark, vgrad, text, title, alpha } from './core/draw.js';
-import { W, H, view, clock, tween, wait, after, go } from './core/engine.js';
+import { W, H, view, clock, tween, wait, after, go, ease } from './core/engine.js';
 import { ui, fx } from './core/ui.js';
 import { sfx, say, music, cry, speaking } from './core/audio.js';
 import { critter } from './core/critters.js';
@@ -8,6 +8,8 @@ import { beep, rolyBall } from './core/cast.js';
 import { backdrop, cloud, sunFace, moonFace, stars, tree, bloom, tuft } from './core/scenery.js';
 import { doneCount } from './core/levels.js';
 import { store } from './core/store.js';
+import { crown, twinkle } from './core/gear.js';
+import { prop } from './core/props.js';
 import { pwa, installed } from './pwa.js';
 import { openGrownups, opened } from './grownups.js';
 import { gearIcon } from './playtime.js';
@@ -66,11 +68,20 @@ const isle = g => sprite('isle' + g.id, 270, 200, q => {
 }, 1.3);
 const signs = g => sprite('sign' + g.id, 236, 66, q => { const w = 208; q.fillStyle = 'rgba(60,30,90,.24)'; q.beginPath(); roundPath(q, -w / 2, -18, w, 46, 17); q.fill(); q.fillStyle = dark(g.col, .3); roundPath(q, -w / 2, -21, w, 46, 17); q.fill(); q.fillStyle = vgrad(q, -24, 20, light(g.col, .16), g.col); roundPath(q, -w / 2, -25, w, 44, 17); q.fill(); text(q, g.name, 0, -3, 25, { col: '#fff', out: dark(g.col, .42), ow: 7, max: w - 22 }); }, 1.3);
 function roundPath(q, x, y, w, h, r) { q.beginPath(); q.moveTo(x + r, y); q.lineTo(x + w - r, y); q.quadraticCurveTo(x + w, y, x + w, y + r); q.lineTo(x + w, y + h - r); q.quadraticCurveTo(x + w, y + h, x + w - r, y + h); q.lineTo(x + r, y + h); q.quadraticCurveTo(x, y + h, x, y + h - r); q.lineTo(x, y + r); q.quadraticCurveTo(x, y, x + r, y); q.closePath(); }
-// Islands grow as the child plays: first flowers, then a tree, a flag, and at the end a rainbow.
+// Islands grow as the child plays: flowers, mushrooms, a tree, a flag, little lights, balloons, and at the end a rainbow and a crown.
+const BOW = ['#ff5d73', '#ffb52e', '#ffe45c', '#6cd86a', '#46a6f5', '#9a68f5'], BUDS = [[-90, 8, '#ff83bd'], [84, 10, '#fff'], [-66, 20, '#ffe45c'], [62, 20, '#c78bff'], [-36, 26, '#ff9b6b'], [36, 26, '#7fd8ff']];
+const growth = (p, from, len) => ease.back(clamp((p - from) / (len || .06), 0, 1));
 function grown(c, g, t, back) {
   const p = g.total ? g.done() / g.total : 0; if (!p) return;
-  if (back) { if (p >= 1) { c.lineWidth = 7; ['#ff5d73', '#ffb52e', '#ffe45c', '#6cd86a', '#46a6f5', '#9a68f5'].forEach((k, i) => { c.strokeStyle = k; c.globalAlpha = .85; c.beginPath(); c.arc(0, -4, 122 - i * 7, Math.PI, TAU); c.stroke(); }); c.globalAlpha = 1; } if (p >= .4) tree(c, -88, -4, .3, 2); if (p >= .7) { c.fillStyle = '#fff'; c.fillRect(86, -78, 5, 74); c.fillStyle = '#ffcf33'; c.beginPath(); c.moveTo(91, -78); c.quadraticCurveTo(112, -84 + Math.sin(t * 5) * 5, 130, -68); c.quadraticCurveTo(110, -60 + Math.sin(t * 5) * 4, 91, -52); c.fill(); } }
-  else { const n = Math.min(4, Math.ceil(p * 8)); [[-90, 8, '#ff83bd'], [84, 10, '#fff'], [-66, 20, '#ffe45c'], [62, 20, '#c78bff']].slice(0, n).forEach(([x, y, k], i) => bloom(c, x, y, .62 + Math.sin(t * 2 + i) * .02, k)); }
+  if (back) {
+    if (p >= 1) { glow(c, 0, -60, 170, '#fff3b0', .55 + Math.sin(t * 2) * .1); c.lineWidth = 7; BOW.forEach((k, i) => { c.strokeStyle = k; c.globalAlpha = .9; c.beginPath(); c.arc(0, -4, 124 - i * 7, Math.PI, TAU); c.stroke(); }); c.globalAlpha = 1; for (let i = 0; i < 5; i++) { const a = Math.PI * (1.1 + i * .2); twinkle(c, Math.cos(a) * 108, -4 + Math.sin(a) * 108, 11, t * 1.5 + i * 1.3, '#fff'); } }
+    if (p >= .3) tree(c, -88, -4, .3 * growth(p, .24), 2);
+    if (p >= .75) for (const [x, k, i] of [[70, '#ff5d73', 0], [88, '#ffd43b', 1], [104, '#46a6f5', 2]]) { const bx = x + Math.sin(t * 1.4 + i) * 4, by = -92 - (i === 1 ? 16 : 0) + Math.sin(t * 1.9 + i) * 3; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(86, -8); c.quadraticCurveTo(86, by + 34, bx, by + 17); c.stroke(); put(c, sprite('isbal' + k, 34, 44, q => pen(q).e(0, -2, 13, 16, k, { d: 2 }).fe(-4.5, -9, 3, 4.6, 'rgba(255,255,255,.75)', .4), 1.3), bx, by); }
+    else if (p >= .5) { c.fillStyle = '#fff'; c.fillRect(86, -78, 5, 74); c.fillStyle = '#ffcf33'; c.beginPath(); c.moveTo(91, -78); c.quadraticCurveTo(112, -84 + Math.sin(t * 5) * 5, 130, -68); c.quadraticCurveTo(110, -60 + Math.sin(t * 5) * 4, 91, -52); c.fill(); }
+  } else {
+    BUDS.slice(0, Math.min(6, Math.ceil(p * 9))).forEach(([x, y, k], i) => bloom(c, x, y, .62 + Math.sin(t * 2 + i) * .02, k)); if (p >= .2) prop(c, 'mushroom', 98, 0, 24);
+    if (p >= .6) for (let i = 0; i < 11; i++) { const u = i / 5 - 1, on = (Math.floor(t * 2.2) + i) % 3 === 0, x = u * 106, y = 12 + Math.sqrt(1 - u * u * .96) * 22; if (on) glow(c, x, y, 13, BOW[i % 6], .95); circ(c, x, y, 3.8, on ? '#fff' : light(BOW[i % 6], .15)); }
+  }
 }
 
 // ---------------------------------------------------------------- bear in a hot-air balloon
@@ -83,17 +94,18 @@ function balloon(c, x, y, s, t, happy) {
 }
 
 // ---------------------------------------------------------------- everybody together, for the title picture
-export function cast(c, x, y, s, t) {
+export function cast(c, x, y, s, t, born) {
   c.save(); c.translate(x, y); c.scale(s, s);
   put(c, sprite('castisle', 1040, 420, q => { q.translate(0, -120); const P = pen(q); P.p('M -470 0 C -450 90 -330 130 -250 190 C -170 250 -70 300 0 300 C 80 296 170 246 250 186 C 340 124 450 90 470 0 Z', '#c98f5a'); q.save(); q.fillStyle = 'rgba(110,60,30,.25)'; for (const [a, b, w] of [[-260, 90, 90], [150, 170, 110], [280, 70, 80], [-60, 230, 90], [-120, 120, 60]]) { q.beginPath(); q.ellipse(a, b, w / 2, 12, .05, 0, TAU); q.fill(); } q.restore(); P.p('M -486 -8 C -500 40 -440 62 -400 34 C -370 80 -290 78 -260 42 C -220 88 -140 86 -110 46 C -60 92 20 90 50 46 C 100 90 180 84 205 40 C 250 80 330 74 350 34 C 400 66 500 44 486 -8 Z', '#5fbf66'); P.e(0, -10, 486, 78, '#8fdc7a'); }, s), 0, 120);
   tree(c, -372, -14, .74, 0); tree(c, 380, -14, .8, 0, '#4fb7a0'); for (const [a, b, k] of [[-300, 34, '#ff83bd'], [-190, 48, '#ffe45c'], [214, 48, '#fff'], [312, 34, '#c78bff']]) bloom(c, a, b, .95, k); for (const a of [-240, -60, 120, 260]) tuft(c, a, 44, 1.1, '#5fb85a');
-  const hop = i => -Math.abs(Math.sin(t * 2.6 + i * 1.15)) * 13;
+  const hop = i => -Math.abs(Math.sin(t * 2.6 + i * 1.15)) * 13 - (born === undefined ? 0 : (1 - ease.bounce(clamp((born - .35 - i * .16) / .75, 0, 1))) * 620);
   critter(c, 'bear', -212, 10 + hop(0), 1.02, { t, mood: 'joy', pose: 'wave', seed: 1 }); critter(c, 'penguin', -98, 24 + hop(1), .86, { t, mood: 'joy', pose: 'cheer', scarf: '#ff5d73', seed: 2 }); beep(c, 20, 28 + hop(2), 1.05, { t, mood: 'joy', arms: 2.2 + Math.sin(t * 6) * .3 }); critter(c, 'bunny', 136, 24 + hop(3), .9, { t, mood: 'joy', pose: 'dance', seed: 4 }); critter(c, 'fox', 246, 8 + hop(4), .98, { t, mood: 'joy', pose: 'wave', flip: -1, seed: 5 }); rolyBall(c, -302, -2 + hop(5) * .6, 36, Math.sin(t * 1.4) * .5, { t, mood: 'joy' }); c.restore();
 }
 
 // ================================================================ the scene
 let started = false;
 export function home() {
+  const born = clock.t + (started ? -9 : .1);
   let k = started ? 1 : 0, held = -1, bump = {}, calm = 0, rain = [], saveNote = 0, hold = 0, holdOn = false, gone = false, lay = null; const last = store.get('last', ''), pop = GAMES.map(() => ({ v: started ? 1 : 0 })), bal = { x: view.x + view.w * .3, y: 0, joy: 0 };
   const cl = [0, 1, 2, 3].map(i => ({ x: view.x + view.w * (i + .5) / 4, y: view.y + 190 + (i % 2) * 260, s: .62 + (i % 3) * .16, v: 7 + i * 2, rain: 0 })), gear = () => [view.r - 56, view.y + 56], play = () => [W / 2, 392];
   // two rows of five on a tablet held sideways, 3-2-3-2 when it is held upright
@@ -121,10 +133,10 @@ export function home() {
       seaOfClouds(c, t, mode === 'night' ? .34 : .95, view.b - 4);
       if (k > 0) lay.forEach((q, i) => {
         if (pop[i].v <= 0) return; const [x, y, s] = at(i), b = bump[i] || 0, press = held === i ? .95 : 1; oval(c, x, y + 172 * s, 74 * s, 12 * s, 'rgba(40,60,120,.13)'); c.save(); c.translate(x, y); c.scale(s * press * (1 + Math.sin(b * 9) * b * .08), s * press * (1 - Math.sin(b * 9) * b * .06)); if (q.g.id === last) glow(c, 0, -30, 150, '#fff6b0', .55 + Math.sin(t * 3) * .12);
-        grown(c, q.g, t, true); put(c, isle(q.g), 0, 52); c.save(); c.translate(0, -66); c.scale(.94, .94); q.g.m.badge(c, t + i * .7); c.restore(); grown(c, q.g, t, false); put(c, signs(q.g), 0, 62); const d = q.g.total ? q.g.done() : 0; if (d) { put(c, sprite('tally', 74, 40, z => { roundPath(z, -32, -15, 64, 30, 15); z.fillStyle = '#fff'; z.fill(); }, 1.3), 0, 98); fxStar(c, -15, 98, 11); text(c, d, 12, 98, 21, { col: '#6a4a00' }); } c.restore();
+        grown(c, q.g, t, true); put(c, isle(q.g), 0, 52); c.save(); c.translate(0, -66); c.scale(.94, .94); q.g.m.badge(c, t + i * .7); c.restore(); grown(c, q.g, t, false); put(c, signs(q.g), 0, 62); if (q.g.total && q.g.done() >= q.g.total) crown(c, -107, 35, 32, t + i, -.42); const d = q.g.total ? q.g.done() : 0; if (d) { put(c, sprite('tally', 74, 40, z => { roundPath(z, -32, -15, 64, 30, 15); z.fillStyle = '#fff'; z.fill(); }, 1.3), 0, 98); fxStar(c, -15, 98, 11); text(c, d, 12, 98, 21, { col: '#6a4a00' }); } c.restore();
       });
-      const u = 1 - k; if (u > .01) { cast(c, W / 2, 640 + k * 560, 1, t); const p = play(), r = 74 * (1 + Math.sin(t * 3.4) * .045) * Math.min(1, u * 1.6); glow(c, p[0], p[1], 170 * u, '#ffffff', .75); circ(c, p[0], p[1] + 8, r, '#2f8f4c'); circ(c, p[0], p[1], r, '#4ecb71'); oval(c, p[0] - r * .3, p[1] - r * .55, r * .32, r * .15, 'rgba(255,255,255,.5)', -.5); c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.lineWidth = r * .16; c.beginPath(); c.moveTo(p[0] - r * .24, p[1] - r * .38); c.lineTo(p[0] + r * .42, p[1]); c.lineTo(p[0] - r * .24, p[1] + r * .38); c.closePath(); c.fill(); c.stroke(); }
-      title(c, 'Wonder Islands', W / 2, lerp(view.h > 1050 ? 120 : 190, view.y + (view.h > 1050 ? 226 : 64), k), lerp(102, view.h > 1050 ? 98 : 70, k), t);
+      const u = 1 - k; if (u > .01) { cast(c, W / 2, 640 + k * 560, 1, t, t - born); const p = play(), r = 74 * (1 + Math.sin(t * 3.4) * .045) * Math.min(1, u * 1.6); glow(c, p[0], p[1], 170 * u, '#ffffff', .75); circ(c, p[0], p[1] + 8, r, '#2f8f4c'); circ(c, p[0], p[1], r, '#4ecb71'); oval(c, p[0] - r * .3, p[1] - r * .55, r * .32, r * .15, 'rgba(255,255,255,.5)', -.5); c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.lineWidth = r * .16; c.beginPath(); c.moveTo(p[0] - r * .24, p[1] - r * .38); c.lineTo(p[0] + r * .42, p[1]); c.lineTo(p[0] - r * .24, p[1] + r * .38); c.closePath(); c.fill(); c.stroke(); }
+      title(c, 'Wonder Islands', W / 2, lerp(view.h > 1050 ? 120 : 190, view.y + (view.h > 1050 ? 226 : 64), k), lerp(102, view.h > 1050 ? 98 : 70, k), t, null, t - born);
       const p = gear(), a = .8; circ(c, p[0], p[1] + 3, 30, 'rgba(40,30,90,.25)'); circ(c, p[0], p[1], 30, 'rgba(255,255,255,.9)'); gearIcon(c, p[0], p[1], .55, '#7a6fae'); if (hold > 0) { c.lineWidth = 8; c.strokeStyle = '#4ecb71'; c.beginPath(); c.arc(p[0], p[1], 36, -TAU / 4, -TAU / 4 + TAU * Math.min(1, hold)); c.stroke(); } if (pwa.state === 'ready') { circ(c, p[0] + 21, p[1] + 21, 11, '#fff'); circ(c, p[0] + 21, p[1] + 21, 9, '#2fae5a'); c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[0] + 17, p[1] + 21); c.lineTo(p[0] + 20, p[1] + 25); c.lineTo(p[0] + 26, p[1] + 17); c.stroke(); } else if (pwa.state === 'saving' && pwa.total) { c.globalAlpha = a; c.lineWidth = 6; c.strokeStyle = 'rgba(40,30,90,.2)'; c.beginPath(); c.arc(p[0], p[1], 36, 0, TAU); c.stroke(); c.strokeStyle = '#ffb52e'; c.beginPath(); c.arc(p[0], p[1], 36, -TAU / 4, -TAU / 4 + TAU * pwa.done / pwa.total); c.stroke(); c.globalAlpha = 1; }
       if (hint > 0) note(c, 'Grown-ups: press and hold', p[0] - 48, p[1], Math.min(1, hint)); hint = Math.max(0, hint - clock.dt);
       if (u > .5 && !installed() && pwa.state !== 'none') note(c, 'Grown-ups: hold the gear to install', p[0] - 48, p[1], 1);

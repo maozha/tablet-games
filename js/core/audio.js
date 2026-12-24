@@ -122,6 +122,7 @@ const FX = {
   kiss() { noise({ f: 2800, to: 1400, dur: .07, v: .2, q: 5 }); tone({ f: 900, to: 1500, dur: .06, v: .1, d: .03 }); },
   engine() { tone({ f: 80, to: 170, dur: .5, v: .16, type: 'sawtooth', lp: 700, vib: [24, 10] }); },
   horn() { for (const f of [392, 494]) tone({ f, dur: .26, v: .13, type: 'square', lp: 1600, hold: .18 }); },
+  firework() { noise({ f: 700, to: 160, dur: .4, v: .3, q: .7 }); for (let i = 0; i < 8; i++) noise({ f: 3800 + Math.random() * 3000, dur: .025, v: .12, d: .1 + i * .05 + Math.random() * .04, q: 3 }); },
   count(i) { tone({ f: i ? 523 : 1046, dur: i ? .16 : .6, v: .24, type: 'triangle' }); }
 };
 // ---------------------------------------------------------------- animal voices
@@ -153,7 +154,7 @@ const VOX = {
 // How much louder each sound must be played so that they all sound equally strong on a small tablet speaker.
 // Measured: the loudest 1/20 second of every sound, without the bass that such a speaker cannot play.
 const LEVEL = {
-  FX: { tap: 1.8, pop: 1.9, pick: 2.1, drop: 3.2, snap: 1.9, note: 1.3, midi: 1.8, good: 2.2, no: 3.4, swipe: 4.1, whoosh: 9, sparkle: 4.9, slice: 3.1, plop: 1.9, splash: 3.6, win: 1.3, drip: 3.1, bubble: 4.9, boing: 2.8, jump: 3.4, land: 3.8, crunch: 9, gulp: 1.7, slurp: 9, tick: 4.9, click: 3.7, crack: 6.3, flip: 3.1, chug: 9, toot: 1.9, bell: 0.9, ding: 1.2, clap: 6.7, shutter: 6.5, page: 4.5, drum: 2.1, trumpet: 2.3, beep: 3.3, zap: 3.7, guitar: 1.4, bonk: 2.2, robot: 3.7, tire: 2.3, fall: 2, rise: 4.4, grow: 3.9, fire: 7.9, fizz: 2.1, motor: 5.2, blow: 8.2, squeak: 2.2, flush: 2.7, ratchet: 9, rocket: 3.4, yum: 3, giggle: 4.8, ouch: 2.2, yuck: 2.9, oh: 2.1, ooh: 3.2, snore: 9, horn: 1.2, kiss: 6, engine: 3.4, count: 1.3 },
+  FX: { tap: 1.8, pop: 1.9, pick: 2.1, drop: 3.2, snap: 1.9, note: 1.3, midi: 1.8, good: 2.2, no: 3.4, swipe: 4.1, whoosh: 9, sparkle: 4.9, slice: 3.1, plop: 1.9, splash: 3.6, win: 1.3, drip: 3.1, bubble: 4.9, boing: 2.8, jump: 3.4, land: 3.8, crunch: 9, gulp: 1.7, slurp: 9, tick: 4.9, click: 3.7, crack: 6.3, flip: 3.1, chug: 9, toot: 1.9, bell: 0.9, ding: 1.2, clap: 6.7, shutter: 6.5, page: 4.5, drum: 2.1, trumpet: 2.3, beep: 3.3, zap: 3.7, guitar: 1.4, bonk: 2.2, robot: 3.7, tire: 2.3, fall: 2, rise: 4.4, grow: 3.9, fire: 7.9, fizz: 2.1, motor: 5.2, blow: 8.2, squeak: 2.2, flush: 2.7, ratchet: 9, rocket: 3.4, yum: 3, giggle: 4.8, ouch: 2.2, yuck: 2.9, oh: 2.1, ooh: 3.2, snore: 9, horn: 1.2, kiss: 6, engine: 3.4, count: 1.3, firework: 2.6 },
   VOX: { cat: 2.4, cow: 2, dog: 3, duck: 9, frog: 1.9, pig: 7.9, sheep: 1.8, bird: 5.3, mouse: 7.2, owl: 1.3, bear: 3.5, lion: 2.7, tiger: 2.6, chick: 4.6, monkey: 3.5, bunny: 5.3, elephant: 2, penguin: 2, fox: 4.2, panda: 3, raccoon: 4.2, giraffe: 5.2, koala: 3.4, zebra: 5.3, alien: 1.5, bee: 3.7 }
 };
 function sound(kind, name, a) { const set = kind === 'VOX' ? VOX : FX; boost = LEVEL[kind][name] || 1; try { set[name](a); } finally { boost = 1; } }

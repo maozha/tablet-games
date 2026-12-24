@@ -2,12 +2,13 @@
 import { TAU, INK, clamp, lerp, rnd, irnd, pick, shuffle, clay, pen, sprite, put, shade, glow, circ, oval, light, dark, text, rr, rrPath, alpha, svg, miniFace, starPath, ellPath, vgrad } from '../core/draw.js';
 import { W, view, clock, tween, wait, go } from '../core/engine.js';
 import { ui, fx, icon } from '../core/ui.js';
-import { critter, head } from '../core/critters.js';
+import { critter, head, gaze, blinking, eyeBall, blush } from '../core/critters.js';
 import { prop } from '../core/props.js';
 import { pic, shadowPic } from '../core/pics.js';
 import { sfx, say, cry, music, mouth, speaking } from '../core/audio.js';
 import { sky, clouds, stars, backdrop, hill, tree, sunFace, moonFace, board, bloom } from '../core/scenery.js';
 import { levelMap, markDone } from '../core/levels.js';
+import { gearOf, flags, goldWheel, crown } from '../core/gear.js';
 
 export const ID = 'train';
 const HOLE = 'M 786 334 L 786 224 C 786 148 898 148 898 224 L 898 334 Z'; // the mouth of the tunnel
@@ -134,7 +135,7 @@ const PUZ = {
   riddle(d, done) {
     const r = pick(RIDDLES.filter(q => q.d === Math.min(1, d) && LAST.indexOf(q.a) < 0)); LAST.push(r.a); if (LAST.length > 9) LAST.shift();
     const dk = deck(three(r.a, r.no, d ? 4 : 3).map(w => ({ ok: w === r.a, draw: (c, z) => pic(c, w, 0, 0, z) })), 442, 134, 28, done); let found = 0;
-    return { say: r.q, draw(c, t) { const talk = speaking() ? mouth() : 0; critter(c, 'owl', 330, 350, 1.32, { t, hat: 'cap', talk, mood: found ? 'joy' : 'happy', pose: 'think' }); rr(c, 440, 156, 430, 150, 50, '#ffffff'); c.beginPath(); c.moveTo(452, 236); c.lineTo(412, 258); c.lineTo(466, 270); c.fillStyle = '#fff'; c.fill(); for (let i = 0; i < 3; i++) text(c, '?', 560 + i * 95, 230 + Math.sin(t * 4 + i) * 8, 74 + (i === 1 ? 14 : 0), { col: SHC[i * 2], wt: 20 }); dk.draw(c); }, tap(p) { if (Math.hypot(p.x - 330, p.y - 250) < 100) { say(r.q); return true; } const b = dk.tap(p); if (!dk.step()) found = 1; return b; }, step: dk.step };
+    return { say: r.q, draw(c, t) { const talk = speaking() ? mouth() : 0; captain(c, 330, 350, 1.32, { t, talk, mood: found ? 'joy' : 'happy', pose: 'think' }); rr(c, 440, 156, 430, 150, 50, '#ffffff'); c.beginPath(); c.moveTo(452, 236); c.lineTo(412, 258); c.lineTo(466, 270); c.fillStyle = '#fff'; c.fill(); for (let i = 0; i < 3; i++) text(c, '?', 560 + i * 95, 230 + Math.sin(t * 4 + i) * 8, 74 + (i === 1 ? 14 : 0), { col: SHC[i * 2], wt: 20 }); dk.draw(c); }, tap(p) { if (Math.hypot(p.x - 330, p.y - 250) < 100) { say(r.q); return true; } const b = dk.tap(p); if (!dk.step()) found = 1; return b; }, step: dk.step };
   },
   odd(d, done) {
     const r = pick(ODD.filter(q => q.d === Math.min(1, d) && LAST.indexOf(q.a) < 0)); LAST.push(r.a); if (LAST.length > 9) LAST.shift(); const all = shuffle(r.s.concat(r.a));
@@ -246,20 +247,39 @@ const PUZ = {
 };
 const LAST = [];
 
+// Captain Mouse drives the train and asks the riddles.
+const captain = (c, x, y, s, o) => critter(c, 'mouse', x, y, s, Object.assign({ fit: 'coat#3f68d8', hat: 'captain', gear: gearOf(ID) }, o));
 // ---------------------------------------------------------------- the train
-function wheel(c, x, y, r, rot) { put(c, sprite('whl' + r, r * 2 + 8, r * 2 + 8, q => { const P = pen(q); P.e(0, 0, r, r, '#4a5080').e(0, 0, r * .72, r * .72, '#ffd86a', { k: .6 }); q.strokeStyle = '#d9962e'; q.lineWidth = r * .14; for (let i = 0; i < 3; i++) { q.rotate(Math.PI / 3); q.beginPath(); q.moveTo(-r * .66, 0); q.lineTo(r * .66, 0); q.stroke(); } P.fe(0, 0, r * .22, r * .22, '#4a5080'); }, 1), x, y, 1, rot); }
+function wheel(c, x, y, r, rot, gold) { if (gold) { c.save(); c.translate(x, y); c.rotate(rot); goldWheel(c, 0, 0, r); c.restore(); return; } put(c, sprite('whl' + r, r * 2 + 8, r * 2 + 8, q => { const P = pen(q); P.e(0, 0, r, r, '#4a5080').e(0, 0, r * .74, r * .74, '#ff7a8c', { k: .6 }); q.strokeStyle = '#ffe6ea'; q.lineWidth = r * .13; for (let i = 0; i < 3; i++) { q.rotate(Math.PI / 3); q.beginPath(); q.moveTo(-r * .66, 0); q.lineTo(r * .66, 0); q.stroke(); } P.e(0, 0, r * .26, r * .26, '#ffd23b', { d: 1.4 }); }, 1.2), x, y, 1, rot); }
+const loco = q => {
+  q.translate(0, 95); const P = pen(q);
+  P.p('M 38 -112 L 45 -160 L 83 -160 L 88 -112 Z', '#4a5080').r(35, -174, 58, 20, 9, '#ffc42e'); // chimney
+  P.r(-26, -120, 130, 78, 32, '#ff5d73').fr(-10, -112, 92, 11, 5, 'rgba(255,255,255,.32)').r(3, -120, 12, 78, 3, '#ffc42e').r(70, -120, 10, 78, 3, '#ffc42e'); // boiler
+  P.p('M -10 -119 C -12 -148 28 -148 26 -119 Z', '#ffc42e').e(8, -145, 5, 5, '#ffe27a', { d: 1.4 }); // bell
+  P.s(42, -80, 19, '#ffd23b', { d: 2.4 });
+  P.r(-98, -164, 86, 122, 15, '#3f8fe0').r(-104, -182, 106, 24, 12, '#ffc42e').fr(-90, -178, 70, 6, 3, 'rgba(255,255,255,.5)'); // cab
+  P.r(-86, -148, 62, 54, 14, '#ffffff', { d: 2 }); q.fillStyle = vgrad(q, -142, -98, '#8fd8ff', '#d8f4ff'); q.fill(rrPath(-80, -142, 50, 42, 9)); P.r(-88, -86, 66, 34, 9, '#2f7ccb', { d: 3 }).s(-55, -69, 11, '#ffd23b', { d: 1.6 });
+  P.r(-104, -52, 212, 21, 9, '#4a5080').fr(-98, -48, 200, 5, 2.5, 'rgba(255,255,255,.25)');
+  P.p('M 98 -42 L 138 -4 L 82 -4 Z', '#ffc42e'); for (const [x, y, w] of [[94, -14, 36], [97, -26, 20]]) P.fr(x, y, w, 5, 2.5, '#ff7a5c'); // bumper
+  P.r(84, -134, 26, 20, 7, '#4a5080', { d: 2.4 }).e(111, -124, 9, 11, '#fff3a0', { d: 1.6 }); // lamp
+  P.e(100, -82, 38, 40, '#ffe7cc'); // face
+};
 export function engine(c, x, y, s, o) {
-  o = o || {}; const t = o.t || 0, r = o.roll || 0, bob = Math.sin(r * 2) * 1.5; shade(c, x, y + 2, 120 * s, 12 * s, .3);
+  o = o || {}; const t = o.t || 0, r = o.roll || 0, bob = Math.sin(r * 2) * 1.5, G = o.gear || gearOf(ID), has = k => G.indexOf(k) >= 0, joy = o.mood === 'joy' || o.mood === 'star'; shade(c, x, y + 2, 130 * s, 12 * s, .3);
   c.save(); c.translate(x, y); c.scale(s, s); c.save(); c.translate(0, bob);
-  c.save(); c.beginPath(); c.rect(-78, -144, 52, 46); c.clip(); c.fillStyle = '#bfeaff'; c.fillRect(-90, -150, 80, 60); head(c, 'mouse', -52, -108, .5, { t, hat: 'cap', mood: 'joy' }); c.restore();
-  put(c, sprite('loco', 280, 210, q => { q.translate(0, 95); const P = pen(q); P.p('M 40 -112 L 48 -158 L 80 -158 L 86 -112 Z', '#4a5080').r(40, -168, 48, 16, 8, '#ffc42e'); P.r(-26, -118, 128, 74, 30, '#ff5d73').r(4, -118, 12, 74, 3, '#ffc42e').r(-2, -138, 26, 26, 12, '#ffc42e'); q.save(); const h = new Path2D(); h.rect(-140, -210, 280, 220); h.addPath(rrPath(-78, -144, 52, 46, 10)); q.clip(h, 'evenodd'); P.r(-96, -162, 84, 118, 14, '#3f8fe0'); q.restore(); q.lineWidth = 5; q.strokeStyle = '#fff'; q.stroke(rrPath(-78, -144, 52, 46, 10)); P.r(-106, -178, 104, 22, 11, '#ffc42e').r(-102, -50, 208, 20, 8, '#4a5080').p('M 98 -40 L 134 -4 L 84 -4 Z', '#ffc42e'); P.e(98, -80, 34, 36, '#ffe3c4'); }, 1), 0, -95 + 0);
-  miniFace(c, 101, -84, 13, o.mood || 'happy'); c.restore();
-  wheel(c, -58, -30, 30, r * .7); wheel(c, 14, -21, 21, r); wheel(c, 66, -21, 21, r); c.strokeStyle = '#cfd8ec'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-58 + Math.cos(r) * 10, -30 + Math.sin(r) * 10); c.lineTo(66 + Math.cos(r) * 10, -21 + Math.sin(r) * 10); c.stroke(); c.restore();
+  glow(c, 122, -124, 62 + Math.sin(t * 3) * 5, '#fff3a0', .75); put(c, sprite('loco', 300, 230, loco, s), 0, -95);
+  c.save(); c.beginPath(); c.rect(-92, -210, 72, 108); c.clip(); head(c, 'mouse', -55, -110, .47, { t, hat: 'captain', mood: 'joy' }); c.restore();
+  // his friendly face
+  const L = gaze(c, t, 5), op = blinking(t, 1.3); for (const k of [-1, 1]) { const ex = 101 + k * 15; if (op < .2 || (joy && o.mood !== 'star')) { c.strokeStyle = INK; c.lineWidth = 4.4; c.lineCap = 'round'; c.beginPath(); if (joy) c.arc(ex, -86, 8, Math.PI * 1.12, Math.PI * 1.88); else c.arc(ex, -94, 8, .3, Math.PI - .3); c.stroke(); } else { oval(c, ex, -91, 12, 14 * op, '#fff'); put(c, eyeBall('#3f8fe0', s, o.mood === 'star'), ex + L[0] * 2.4, -90 + L[1] * 2, .74, 0, .74 * op); } put(c, blush(s), 101 + k * 27, -68, .62); }
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); if (joy || o.talk > .15) { c.moveTo(90, -72); c.quadraticCurveTo(101, -69, 112, -72); c.quadraticCurveTo(111, -55, 101, -55); c.quadraticCurveTo(91, -55, 90, -72); c.closePath(); c.fillStyle = '#b8324f'; c.fill(); c.stroke(); oval(c, 101, -59, 6, 3.4, '#ff8fa8'); } else { c.arc(101, -75, 10, .35, Math.PI - .35); c.stroke(); }
+  if (has('flags')) flags(c, 40, -178, -106, -184, 8, t, 19); if (has('crown')) crown(c, 64, -192, 58, t);
+  c.restore();
+  wheel(c, -58, -30, 30, r * .7, has('wheels')); wheel(c, 14, -21, 21, r, has('wheels')); wheel(c, 66, -21, 21, r, has('wheels')); c.strokeStyle = '#cfd8ec'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-58 + Math.cos(r) * 10, -30 + Math.sin(r) * 10); c.lineTo(66 + Math.cos(r) * 10, -21 + Math.sin(r) * 10); c.stroke(); c.restore();
 }
 export function wagon(c, x, y, s, col, rot, who, o) {
   o = o || {}; shade(c, x, y + 2, 70 * s, 10 * s, .3); c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = '#4a5080'; c.lineWidth = 8; c.beginPath(); c.moveTo(60, -34); c.lineTo(94, -34); c.stroke();
   if (who) critter(c, who, 0, -26, .78, { t: o.t, mood: o.mood || 'joy', pose: o.pose || 'stand', noShadow: true, seed: x * .01 + 1 });
-  put(c, sprite('wgn' + col, 150, 90, q => { const P = pen(q); P.r(-62, -34, 124, 56, 16, col).r(-67, -40, 134, 14, 7, light(col, .3)).r(-54, 18, 108, 12, 6, '#4a5080'); P.s(0, -3, 15, '#fff6d0'); }, s), 0, -48); wheel(c, -34, -18, 18, rot); wheel(c, 34, -18, 18, rot); c.restore();
+  put(c, sprite('wgn' + col, 150, 90, q => { const P = pen(q); P.r(-62, -34, 124, 56, 16, col).r(-67, -40, 134, 14, 7, light(col, .3)).r(-54, 18, 108, 12, 6, '#4a5080'); P.s(0, -3, 15, '#fff6d0'); }, s), 0, -48); const G = gearOf(ID), g = G.indexOf('wheels') >= 0; if (G.indexOf('flags') >= 0) flags(c, -64, -82, 64, -82, 7, o.t || 0, 15); wheel(c, -34, -18, 18, rot, g); wheel(c, 34, -18, 18, rot, g); c.restore();
 }
 const TY = 744;
 function land(c, r, t, sx) {
@@ -290,7 +310,7 @@ function station(home, idx) {
     if (n < jobs.length) { await wait(.35); next(); return; }
     await say('Toot toot! Everybody is on the train!', { once: true }); sfx.toot(); gone = true; markDone(ID, idx); tween(cam, { v: 620 }, 1.4, 'in'); await wait(3.4);
     const last = idx === ST.length - 1; tween(cam, { v: 260 }, 1.2);
-    ui.party({ title: 'Choo choo!', say: last ? 'You reached the last station! You are a puzzle champion!' : idx % 2 ? 'You solved every puzzle here!' : 'Choo choo! What great thinking!', draw(c, t) { who.forEach((k, i) => critter(c, k, (i - 1) * 170, 145 - (i === 1 ? 14 : 0), i === 1 ? 1.35 : 1.1, { t: t + i * .3, mood: 'joy', pose: 'dance' })); }, next: last ? null : () => go(() => station(home, idx + 1), { col: REG[Math.floor((idx + 1) / 6)].col, name: ID }), again: () => go(() => station(home, idx), { col: REG[reg].col, name: ID }), map: () => openMap(home) });
+    ui.party({ title: 'Choo choo!', say: last ? 'You reached the last station! You are a puzzle champion!' : idx % 2 ? 'You solved every puzzle here!' : 'Choo choo! What great thinking!', draw(c, t, mood) { who.forEach((k, i) => critter(c, k, [-222, 222, 116][i], [146, 146, 132][i], [1.05, 1.05, .95][i], { t: t + i * .3, mood: 'joy', pose: 'dance' })); captain(c, -46, 146, 1.42, { t, mood, pose: 'dance' }); }, next: last ? null : () => go(() => station(home, idx + 1), { col: REG[Math.floor((idx + 1) / 6)].col, name: ID }), again: () => go(() => station(home, idx), { col: REG[reg].col, name: ID }), map: () => openMap(home) });
   }
   return {
     enter() { music('train'); ui.corner(() => openMap(home), { icon: 'back', repeat: () => { if (cur) say(cur.say); } }); (async () => { sfx.toot(); await wait(.3); if (idx % 6 === 0) await say(REG[reg].say); next(); })(); },
@@ -314,7 +334,7 @@ export function map(home) {
   return levelMap({
     id: ID, title: 'Riddle Railway', n: ST.length, per: 6, col: '#3f8fe0', song: 'train', home, hello: 'Riddle Railway! Pick a station.', gap: 126, dy: -28,
     back(c, t) { land(c, 0, t, t * 14); engine(c, view.x + 560 + Math.sin(t * .3) * 60, TY + 2, .62, { t, roll: t * 2 }); ['bear', 'frog', 'chick'].forEach((k, i) => wagon(c, view.x + 560 + Math.sin(t * .3) * 60 - 116 - i * 96, TY + 2, .62, ['#4ecb71', '#ffb52e', '#a77bf3'][i], t * 2, k, { t, pose: 'wave' })); },
-    play: i => station(home, i),
+    play: i => station(home, i), hero: (c, x, y, k, o) => captain(c, x, y, .37 * k, o),
     art(c, i, x, y, ok) { const r = Math.floor(i / 6); c.save(); c.beginPath(); c.arc(x, y - 1, 35, 0, TAU); c.fillStyle = light(REG[r].hills[0], .3); c.fill(); c.clip(); head(c, GUESTS[i][0], x, y + 8, .62, { t: clock.t, mood: ok ? 'joy' : 'happy' }); c.restore(); text(c, i + 1, x - 30, y + 32, 22, { col: '#fff', out: dark(ok ? '#ffb52e' : '#3f8fe0', .45), ow: 9 }); }
   });
 }

@@ -309,7 +309,8 @@ export function text(c, s, x, y, size, o) {
   c.restore();
 }
 // Big colourful title: each letter in its own colour with a thick white edge.
-export function title(c, s, x, y, size, t, cols) {
+// `pop`: seconds since the title appeared; its letters jump in one after the other.
+export function title(c, s, x, y, size, t, cols, pop) {
   cols = cols || ['#ff5d73', '#ff9b2f', '#ffc928', '#4ecb71', '#35b4f0', '#9b6cf5'];
   const k = size / 100, w = textW(s, size, 4);
   c.save(); c.translate(x - w / 2 + STROKE * k / 2, y - size / 2); c.scale(k, k); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -317,7 +318,7 @@ export function title(c, s, x, y, size, t, cols) {
     c.save(); let i = 0, n = 0;
     for (const ch of s) {
       const g = glyph(ch), a = t === undefined ? 0 : Math.sin(t * 2.6 + i * .8) * 5;
-      c.save(); c.translate(0, a);
+      if (pop !== undefined && pop - i * .045 < .4) { const u = clamp((pop - i * .045) / .4, 0, 1), z = u ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0; if (z <= .02) { if (ch !== ' ') n++; c.translate(g.w + GAP + 4, 0); i++; continue; } c.save(); c.translate(g.w / 2, 60); c.scale(z, z); c.translate(-g.w / 2, -60 + a); } else { c.save(); c.translate(0, a); }
       if (pass === 0) { c.translate(0, 11); c.lineWidth = 50; c.strokeStyle = 'rgba(43,30,90,.35)'; }
       else if (pass === 1) { c.lineWidth = 48; c.strokeStyle = '#fff'; }
       else if (pass === 2) { c.lineWidth = 27; const q = cols[n % cols.length]; c.strokeStyle = vgrad(c, 0, 105, light(q, .18), dark(q, .12)); }

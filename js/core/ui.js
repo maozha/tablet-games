@@ -1,16 +1,15 @@
 // Buttons, particles, the pointing hint hand, captions and the end-of-level party.
 import { TAU, INK, clamp, lerp, rnd, pick, clay, ellPath, rrPath, rr, circ, oval, light, dark, alpha, svg, sprite, put, shade, glow, starPath, text, textW, title } from './draw.js';
-import { W, H, view, clock, layers, stage, go, ease } from './engine.js';
-import { critter } from './critters.js';
+import { W, H, view, clock, layers, stage, go, ease, after } from './engine.js';
 import { sfx, say, onSay, speaking } from './audio.js';
 import { settings } from './store.js';
 
 // ---------------------------------------------------------------- particles
 const COLS = ['#ff5d73', '#ff9b2f', '#ffd02e', '#4ecb71', '#35b4f0', '#9b6cf5', '#ff8fc7'];
-let parts = [], shakeA = 0;
+let parts = [], shakeA = 0, hushed = false; // hushed: the game behind a party still runs, but its smoke must not drift across the stage
 const STAR = starPath(0, 0, 1, 5, .52), HEART = new Path2D('M 0 .9 C -1.2 .1 -1 -.8 -.42 -.8 C -.15 -.8 0 -.6 0 -.45 C 0 -.6 .15 -.8 .42 -.8 C 1 -.8 1.2 .1 0 .9 Z');
 export const fx = {
-  add(p) { if (parts.length < 420) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, life: 1, t: 0, size: 8, end: 0, rot: 0, vr: 0, col: '#fff', kind: 'dot', a: 1 }, p)); },
+  add(p) { if (parts.length < 420 && !(hushed && p.kind === 'puff')) parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, life: 1, t: 0, size: 8, end: 0, rot: 0, vr: 0, col: '#fff', kind: 'dot', a: 1 }, p)); },
   burst(x, y, o) { o = o || {}; const n = o.n || 14; for (let i = 0; i < n; i++) { const a = (o.dir === undefined ? rnd(0, TAU) : o.dir + rnd(-1, 1) * (o.spread || .6)), v = rnd(.35, 1) * (o.speed || 320); fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g === undefined ? 500 : o.g, drag: o.drag || 1.2, life: rnd(.6, 1) * (o.life || .8), size: rnd(.6, 1) * (o.size || 11), kind: o.kind || 'dot', col: pick(o.cols || COLS), rot: rnd(0, TAU), vr: rnd(-6, 6), t: -(o.delay || 0) }); } },
   stars(x, y, n) { fx.burst(x, y, { n: n || 12, kind: 'star', size: 17, speed: 380, cols: ['#ffd02e', '#ffe68a', '#ffb52e'] }); },
   hearts(x, y, n) { for (let i = 0; i < (n || 4); i++) fx.add({ x: x + rnd(-26, 26), y: y + rnd(-10, 10), vx: rnd(-24, 24), vy: rnd(-120, -70), life: rnd(.9, 1.4), size: rnd(10, 18), kind: 'heart', col: pick(['#ff5d8a', '#ff8fb0']), t: -i * .08 }); },
@@ -19,6 +18,12 @@ export const fx = {
   splash(x, y, n, col) { for (let i = 0; i < (n || 14); i++) fx.add({ x: x + rnd(-18, 18), y, vx: rnd(-170, 170), vy: rnd(-420, -170), g: 1100, life: rnd(.5, .8), size: rnd(5, 11), kind: 'dot', col: pick(col ? [col, light(col, .4)] : ['#bfe9ff', '#7fd0ff', '#ffffff']) }); fx.ring(x, y, '#ffffff', 70, .35); },
   ring(x, y, col, r, flat) { fx.add({ x, y, size: r || 60, life: .55, kind: 'ring', col: col || '#fff', flat: flat || 1 }); },
   crumbs(x, y, col) { fx.burst(x, y, { n: 8, speed: 170, size: 6, cols: [col || '#e0a35e', light(col || '#e0a35e', .4)], g: 900, life: .5 }); },
+  // a rocket climbs up and bursts into two rings of sparks
+  firework(x, y) {
+    const a = pick(COLS), b = pick(COLS), up = .42; fx.add({ x: x + rnd(-24, 24), y: y + 300, vy: -300 / up, life: up, size: 5, end: 1, kind: 'spark', col: '#fff3c0' });
+    for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, v = i % 2 ? 350 : 225; fx.add({ x, y, vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 170, drag: 1.5, life: rnd(.95, 1.3), size: i % 2 ? 6.5 : 5, end: .2, kind: 'spark', col: i % 2 ? a : light(b, .2), t: -up }); }
+    fx.add({ x, y, size: 150, life: .35, kind: 'flash', col: light(a, .4), t: -up }); after(up, () => sfx.firework());
+  },
   confetti(n) { for (let i = 0; i < (n || 90); i++) { const left = i % 2; fx.add({ x: left ? view.x - 10 : view.r + 10, y: rnd(view.y + view.h * .35, view.y + view.h * .75), vx: (left ? 1 : -1) * rnd(260, 1050), vy: rnd(-900, -300), g: 620, drag: 1.1, life: rnd(1.7, 3), size: rnd(9, 17), kind: 'rect', col: pick(COLS), rot: rnd(0, TAU), vr: rnd(-9, 9), t: -rnd(0, .35) }); } },
   word(x, y, s, col, size) { fx.add({ x, y, vy: -60, drag: .8, life: 1.3, size: size || 40, kind: 'word', col: col || '#ffffff', s }); },
   shake(a) { shakeA = Math.max(shakeA, a); },
@@ -29,14 +34,18 @@ export const fx = {
     for (const p of parts) { p.t += dt; if (p.t < 0) continue; p.vy += p.g * dt; const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vy *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
     parts = parts.filter(p => p.t < p.life);
   },
-  draw(c) {
+  // during a party the fireworks belong behind the hero and the confetti in front of everything, so the party paints them itself
+  draw(c) { if (!party) fx.paint(c); },
+  paint(c, sky) {
     for (const p of parts) {
-      if (p.t < 0) continue;
+      if (p.t < 0 || (sky !== undefined && sky !== (p.kind === 'spark' || p.kind === 'flash'))) continue;
       const u = p.t / p.life, k = lerp(1, p.end, u * u), s = p.size * (p.end ? k : Math.sqrt(Math.max(0, 1 - u)));
       c.globalAlpha = p.a * (u > .65 ? (1 - u) / .35 : 1);
       if (p.kind === 'dot') circ(c, p.x, p.y, Math.max(.1, s * .6), p.col);
       else if (p.kind === 'puff') circ(c, p.x, p.y, Math.max(.1, s), p.col);
       else if (p.kind === 'ring') { c.strokeStyle = p.col; c.lineWidth = 7 * (1 - u) + .5; c.beginPath(); c.ellipse(p.x, p.y, p.size * ease.outC(u), p.size * ease.outC(u) * p.flat, 0, 0, TAU); c.stroke(); }
+      else if (p.kind === 'spark') { c.strokeStyle = p.col; c.lineWidth = Math.max(.5, s); c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .06, p.y - p.vy * .06); c.stroke(); }
+      else if (p.kind === 'flash') glow(c, p.x, p.y, p.size * (.6 + u), p.col, (1 - u) * .9);
       else if (p.kind === 'word') text(c, p.s, p.x, p.y, p.size * clamp(p.t * 7, .2, 1), { col: p.col, out: INK, ow: 8 });
       else {
         c.save(); c.translate(p.x, p.y);
@@ -114,6 +123,8 @@ function drawBtn(c, b) {
 }
 const hits = (b, p, k) => { const x = val(b.x), y = val(b.y); return b.w ? Math.abs(p.x - x) < b.w / 2 + k && Math.abs(p.y - y) < b.h / 2 + k : Math.hypot(p.x - x, p.y - y) < b.r + k; };
 
+// How the end-of-level party looks and what happens in it: party.js fills this in.
+export const show = { start() {}, update() {}, draw() {}, down() {} };
 let btns = [], cap = null, party = null, lastSaid = '', lastTouch = 0;
 const hand = { on: false, pts: null, mode: '', t: 0, delay: 0 };
 export const ui = {
@@ -145,6 +156,7 @@ export const ui = {
     if (o.map) list.push({ icon: 'map', r: 46, col: col[2], fn: o.map });
     if (list.length === 3) { const [n, a, m] = list; n.x = W / 2; a.x = W / 2 - 150; m.x = W / 2 + 150; } else if (list.length === 2) { list[0].x = W / 2 + 60; list[1].x = W / 2 - 80; } else if (list.length) list[0].x = W / 2;
     party.btn = list.map((b, i) => Object.assign({ y: H - 118, sc: 0, press: 0, tgt: 1, on: true, show: true, wait: .7 + i * .12 }, b));
+    show.start(party);
     if (o.say) say(o.say);
   },
   get partying() { return !!party; },
@@ -153,18 +165,18 @@ export const ui = {
     const go1 = b => { if (b.wait > 0) { b.wait -= dt; return; } b.sc += (b.tgt * (b.show ? 1 : 0) - b.sc) * Math.min(1, dt * 13); b.press += ((b.held ? 1 : 0) - b.press) * Math.min(1, dt * 26); };
     btns.forEach(go1);
     if (cap) { cap.t += dt; if (cap.t > cap.life) cap = null; }
-    if (party) { party.t += dt; party.btn.forEach(go1); if (Math.random() < dt * 5 && party.t < 9) fx.add({ x: rnd(view.x, view.r), y: view.y - 20, vy: rnd(120, 220), vx: rnd(-40, 40), life: 4, size: rnd(9, 15), kind: 'rect', col: pick(COLS), vr: rnd(-6, 6) }); }
+    if (party) { party.t += dt; party.btn.forEach(go1); show.update(dt, party); }
     if (hand.on) { if (hand.delay > 0) hand.delay -= dt; else hand.t += dt; }
   },
   draw(c) {
     if (cap && settings.words && !party) drawCaption(c);
-    for (const b of btns) if (b.sc > .01) drawBtn(c, b);
+    if (!still) for (const b of btns) if (b.sc > .01) drawBtn(c, b);
     if (hand.on && hand.delay <= 0 && !party) drawHand(c);
-    if (party) drawParty(c);
+    if (party) { if (!still) show.dim(c, clamp(party.t * 3, 0, 1)); show.draw(c, party); if (hand.on && hand.delay <= 0) drawHand(c); }
   },
   down(p) {
     lastTouch = clock.t;
-    if (party) { for (const b of party.btn) if (b.sc > .5 && hits(b, p, 14)) { b.held = p.id; return true; } return true; }
+    if (party) { for (const b of party.btn) if (b.sc > .5 && hits(b, p, 14)) { b.held = p.id; return true; } show.down(p, party); return true; }
     for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (b.show && b.on && b.sc > .4 && hits(b, p, 8)) { b.held = p.id; return true; } }
     return false;
   },
@@ -203,23 +215,22 @@ function drawHand(c) {
   put(c, handSprite(), x + 6, y + 58, press ? .92 : 1, -.2);
   c.globalAlpha = 1;
 }
-function drawParty(c) {
-  const t = party.t, a = clamp(t * 3, 0, 1);
-  c.fillStyle = 'rgba(52,30,110,' + .5 * a + ')'; c.fillRect(view.x - 2, view.y - 2, view.w + 4, view.h + 4);
-  c.save(); c.translate(W / 2, 400); const k = ease.back(clamp(t * 2.4, 0, 1));
-  c.save(); c.rotate(t * .25); c.globalAlpha = a; const rg = c.createRadialGradient(0, 0, 60, 0, 0, 620); rg.addColorStop(0, 'rgba(255,236,150,.42)'); rg.addColorStop(1, 'rgba(255,236,150,0)'); c.fillStyle = rg; for (let i = 0; i < 16; i++) { c.rotate(TAU / 16); c.beginPath(); c.moveTo(0, 0); c.lineTo(-52, -640); c.lineTo(52, -640); c.closePath(); c.fill(); } c.restore();
-  glow(c, 0, 10, 300 * k, '#fff2b0', .75 * a);
-  c.scale(Math.max(.01, k), Math.max(.01, k));
-  if (party.draw) party.draw(c, t); else critter(c, party.who, 0, 145, 1.55, { t, mood: 'joy', pose: 'dance', hat: party.hat, seed: 1 });
-  c.restore();
-  title(c, party.title, W / 2, 128 + (1 - k) * -160, 84, t);
-  for (const b of party.btn) if (b.sc > .01) drawBtn(c, b);
-}
-
 // ---------------------------------------------------------------- the scene itself is the bottom layer
+const paint = (c, s) => { c.save(); if (shakeA) c.translate(fx.shakeX, fx.shakeY); s.draw(c); c.restore(); if (s.top) s.top(c); };
+// Behind a party the game stands still. One dimmed picture of it is enough, and a weak tablet has its hands free for the party.
+let still = null, noRoom = false; // noRoom: the tablet has no memory for one more picture
+const thaw = () => { if (still) { still.width = still.height = 0; still = null; } };
+function freeze(c, s) {
+  const cv = document.createElement('canvas'); cv.width = c.canvas.width; cv.height = c.canvas.height; cv.px = view.px; const q = cv.getContext('2d'); if (!q) { noRoom = true; return null; }
+  q.setTransform(view.px, 0, 0, view.px, -view.x * view.px, -view.y * view.px); paint(q, s); for (const b of btns) if (b.sc > .01) drawBtn(q, b); show.dim(q); return cv;
+}
 export const sceneLayer = {
-  update(dt) { const s = stage.scene; if (s && s.update) s.update(dt); },
-  draw(c) { const s = stage.scene; if (!s) return; c.save(); if (shakeA) c.translate(fx.shakeX, fx.shakeY); s.draw(c); c.restore(); if (s.top) s.top(c); },
+  update(dt) { const s = stage.scene; hushed = !!party; if (s && s.update) s.update(dt); hushed = false; },
+  draw(c) {
+    const s = stage.scene; if (!s) return; if (!party || party.t < 1 || noRoom) { thaw(); paint(c, s); return; }
+    if (!still || still.width !== c.canvas.width || still.height !== c.canvas.height || still.px !== view.px) { thaw(); still = freeze(c, s); if (!still) { paint(c, s); return; } }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, still.width, still.height); c.drawImage(still, 0, 0); c.restore();
+  },
   down(p) { const s = stage.scene; if (s && s.down) { s.down(p); return true; } return false; },
   move(p) { const s = stage.scene; if (s && s.move) s.move(p); },
   up(p) { const s = stage.scene; if (s && s.up) s.up(p); }
