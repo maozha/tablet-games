@@ -1,0 +1,100 @@
+{
+ "about": "All voices were made up by the speech model Ming-3.0-tts from the descriptions under \"design\" (in Chinese, which the model follows best). None of them was made from a recording of a real person.",
+ "speakers": {
+  "storyteller": {
+   "file": "storyteller-calm.flac",
+   "print": "storyteller.flac",
+   "pace": "storyteller-calm.flac was read by the model itself from storyteller.flac played at 1/1.7 of its speed: the model copies the pace of the sample, and the voice print of the first one keeps the voice the same",
+   "text": "Once upon a time, a little hedgehog lived in a cosy house by the sea. Every morning, he walked down to the water, and he said good morning to all the boats. Would you like to meet him?",
+   "design": "性别: 女性. 音高: 女性中低音，沉稳温润. 语速: 语速从容，稍慢. 音量: 音量适中. 年龄: 中年，四十岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 音色圆润温暖，像在给孩子讲故事的妈妈. 情绪: 温柔喜悦，带着微笑. 语调: 语调生动自然，富有表现力. 性格: 亲切耐心，友善.",
+   "seed": 2
+  },
+  "pebble": {
+   "file": "pebble.flac",
+   "text": "Hi! I'm Pebble. Let's play!",
+   "design": "性别: 男性. 音高: 高音，明亮清脆. 语速: 语速稍快. 音量: 音量适中. 年龄: 儿童，七岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 稚气清脆的小男孩声音. 情绪: 非常开心，活泼. 语调: 语调活泼上扬. 性格: 调皮可爱，热情.",
+   "seed": 3
+  },
+  "flip": {
+   "file": "flip.flac",
+   "text": "Ahoy! I am Captain Flip!",
+   "design": "性别: 男性. 音高: 男性低音，低沉. 语速: 语速稍慢. 音量: 音量适中. 年龄: 中年，五十岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 低沉浑厚，略带沙哑的声音. 情绪: 平静，带着微笑. 语调: 语调平稳自然. 性格: 沉稳、友善.",
+   "seed": 24
+  },
+  "granny": {
+   "file": "granny.flac",
+   "text": "Hello, little one! Granny Snow loves this game.",
+   "design": "性别: 女性. 音高: 女性低音，柔和. 语速: 语速缓慢. 音量: 音量适中. 年龄: 老年，七十岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 温暖低沉、略微沙哑的声音. 情绪: 平静慈祥，带着微笑. 语调: 语调柔和平稳. 性格: 慈祥、耐心.",
+   "seed": 21
+  },
+  "frost": {
+   "file": "frost.flac",
+   "text": "I am Professor Frost. I think ahead. Do you?",
+   "design": "性别: 男性. 音高: 男性中音，清晰. 语速: 语速中等. 音量: 音量适中. 年龄: 老年，六十五岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 儒雅清晰的老教授声音. 情绪: 平静友善，带着微笑. 语调: 语调抑扬顿挫. 性格: 聪明、和蔼.",
+   "seed": 22
+  },
+  "icicle": {
+   "file": "icicle.flac",
+   "text": "I am King Icicle, the best hopper of all!",
+   "design": "性别: 男性. 音高: 男性低音，低沉. 语速: 语速缓慢. 音量: 音量适中. 年龄: 中年，五十五岁左右. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 低沉浑厚、庄重的声音. 情绪: 平静，自信. 语调: 语调庄重平稳. 性格: 沉稳、自信.",
+   "seed": 24
+  },
+  "monster": {
+   "file": "monster.flac",
+   "text": "Mmm, delicious! Yum yum! That was tasty!",
+   "design": "性别: 男性. 音高: 男性低音，低沉. 语速: 语速稍慢. 音量: 音量适中. 年龄: 青年. 清晰度: 吐字清晰. 流畅度: 表达流利自然. 口音: 标准美式英语. 音色质感: 低沉圆润、温暖的声音. 情绪: 平静，满足，带着微笑. 语调: 语调平稳自然. 性格: 憨厚、友善.",
+   "seed": 26
+  }
+ },
+ "says": {
+  "Hi! I'm Pebble. Let's play!": "pebble",
+  "Ahoy! I am Captain Flip!": "flip",
+  "Hello, little one! Granny Snow loves this game.": "granny",
+  "I am Professor Frost. I think ahead. Do you?": "frost",
+  "I am King Icicle, the best hopper of all!": "icicle",
+  "Yum yum!": "monster",
+  "Mmm, delicious!": "monster",
+  "That was tasty!": "monster"
+ },
+ "quick": ["hen", "tin"],
+ "spelling": {
+  "Brr! It is snowing. What does Bunny need?": "Burr! It is snowing. What does Bunny need?",
+  "This letter says": "This letter says...",
+  "I am so hungry! Feed me": "I am so hungry! Feed me...",
+  "Feed me": "Feed me...",
+  "That one says": "That one says...",
+  "I want": "I want...",
+  "What starts with": "What starts with...",
+  "What ends with": "What ends with...",
+  "starts with": "Starts with...",
+  "ends with": "Ends with...",
+  "Pop the bubbles that say": "Pop the bubbles that say...",
+  "Let us make the word": "Let us make the word...",
+  "A pretty bow!": "A pretty beau!",
+  "A big bow tie!": "A big beau tie!",
+  "Row, row, row your boat!": "Roe, roe, roe your boat!",
+  "Circle!": "Circle.",
+  "yoyo": "Yo-yo.",
+  "igloo": "Iggloo."
+ },
+ "words": {
+  "3D": "three D",
+  "colour": "color",
+  "Colour": "Color",
+  "grey": "gray",
+  "Grey": "Gray"
+ },
+ "patterns": [
+  ["^(\\w+) and (\\w+)!$", "\\1, and \\2!"]
+ ],
+ "happy": [
+  "^(Hooray|Bravo|Super|Wow|Yum|Magic|Blast off|All better|Surprise!|Toot|Choo|All aboard|Welcome to|Look, a present|Look, a butterfly|Look what you made|Brick by brick|Wonder Islands)",
+  "^You (built|did it|got it|win|are a |planned|finished|solved|reached|know so)",
+  "^(Well done|That is right|Amazing|Great picture|What a |What lovely|So many colours|All the animals say|Everyone is ready|Everybody is home|Everybody loves|Happy birthday|All ready|Now Fox feels)",
+  "^Yes(,|!) (happy|surprised|Bear|Pig|what a|Come|A big)",
+  "^It (floats|sinks)! You were right",
+  "^(And at last|And off we go|And the chick|And then, we toast|Pop, pop|It works|It is alive|Time to dance|Toast is ready|Splish)",
+  "^(The blue scarf wins|The red scarf wins|Last penguin standing! |Clever thinking|Beep boop|Your plan worked|Beep loves|I love my|The monster is full|Your monster loves|Home sweet|Roly says|Ten! It is|And now they are|Three, two, one)",
+  "^(A magic star|A rainbow|A golden|A superhero|A jet|A big bow|A flower crown|A pretty|Party flags|Golden wheels|Butterfly wings)"
+ ]
+}

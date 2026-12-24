@@ -27,7 +27,7 @@ export const LEVELS = [
   { map: ['S#sG', 'oooo', 's#..'], p: '_ _ _ _ _ _ _ _ _', c: 'URDLW', tip: 'Which seed will you water first?' },
   { map: ['os#.', 'So.G', '.oso'], p: '_ _ _ _ _ _ _ _ _', c: 'URDLW', tip: 'Water both flowers and go home.' },
   { map: ['oso', 'S#o', 'osG'], p: '_ _ _ _ _ _ _ _ _', c: 'URDLW', tip: 'Go all the way around the rock.' },
-  { map: ['SooooG'], p: '5( _ )', c: 'RLUD', tip: 'A magic loop box! It does the same thing again and again.' },
+  { map: ['SooooG'], p: '5( _ )', c: 'RLUD', tip: 'A magic loop! It does the same thing again and again.' },
   { map: ['So..', '.oo.', '..oo', '...G'], p: '3( _ _ )', c: 'RLUD', tip: 'Find the pattern in the stairs. The loop does it three times.' },
   { map: ['Sssss'], p: '4( _ _ )', c: 'RLW', tip: 'Four seeds, and only two blocks!' },
   { map: ['.*.*.', 'SoooG'], p: '2( _ _ _ _ )', c: 'RLUD', tip: 'Up to a star and down again. What repeats?' },

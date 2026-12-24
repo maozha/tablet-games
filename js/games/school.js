@@ -180,7 +180,7 @@ const WEA = [
   { k: 'party', who: 'cat', say: 'Cat is going to a birthday party! What does Cat need?', ok: ['partyhat', 'gift', 'balloon'], no: ['boots', 'bucket', 'mittens'], sky: ['#ffb3d1', '#ffe6f0'] },
   { k: 'night', who: 'panda', say: 'It is bedtime. What does Panda need?', ok: ['toothbrush', 'teddy', 'book'], no: ['drum', 'sunglasses', 'ball'], sky: ['#2b2a70', '#5a4aa8'] }
 ];
-const NOPE4 = { rain: 'That will not keep you dry!', snow: 'That will not keep you warm!', sun: 'Phew! That is much too hot!', party: 'That is not for a party!', night: 'Shh, that is not for bedtime!' };
+const NOPE4 = { rain: 'That will not keep you dry!', snow: 'That will not keep you warm!', sun: 'Phew! That is much too hot!', party: 'That is not for a party!', night: 'That is not for bedtime! Panda is sleepy.' };
 const wear = {
   name: 'Weather wardrobe', col: '#ff9b38', who: 'bear', hat: 'sunhat', hi: 'Look out of the window. What should we wear?', bye: 'Everyone is ready to go. Great helping!',
   icon: (c, s) => { prop(c, 'umbrella', 0, 0, s * .9); }, deal: () => { const [a, b, d, e, f] = WEA; return shuffle([a, b, d]).concat(shuffle([e, f])); },

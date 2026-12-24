@@ -200,7 +200,7 @@ function match(home, idx, duo) {
       ui.party({ title: 'You win!', say: pick(['You win! What clever hopping!', 'Last penguin standing! Hooray!', 'You planned that so well!']), draw: (c, t, mood) => { LEVELS[idx].foes.forEach((k, i) => peng(c, k, i % 2 ? -205 : 205, 146, 1, { t: t + 1 + i, mood: 'joy', pose: 'dance' })); peng(c, 'you', 0, 145, 1.6, { t, mood, pose: 'dance' }); }, next: idx + 1 < LEVELS.length ? () => go(() => match(home, idx + 1), { col: '#2f8fd6', name: ID }) : null, again, map: () => openMap(home) });
     } else {
       LOST[idx] = (LOST[idx] || 0) + 1;
-      await say(pick(['Splash! That was close. Look for the side with more ice!', 'Plop! That is part of the fun. Try a different way!']));
+      await say(pick(['Splash! Almost! Look for the side with more ice!', 'Plop! That is part of the fun. Try a different way!']));
       ui.btn({ x: W / 2 - 70, y: H - 96, r: 56, icon: 'again', col: '#4ecb71', pulse: true, pop: true, fn: again });
       ui.btn({ x: W / 2 + 70, y: H - 96, r: 44, icon: 'map', col: '#ff9b2f', pop: true, fn: () => openMap(home) });
     }
@@ -276,7 +276,7 @@ export function map(home) {
 export const start = home => map(home);
 // Everything the narrator says in this game (used to record the voice pack).
 export const lines = () => LEVELS.map(l => l.tip).concat(Object.keys(FOES).map(k => FOES[k].hi), ['Two players! Red scarf, blue scarf. Last penguin standing wins!', 'Blue scarf, your turn!', 'Red scarf, your turn!', 'Your turn! Hop to a shiny tile.', 'See? The ice you left went plop!', 'Yum! Hop again!', 'The blue scarf wins! Well played, both of you!', 'The red scarf wins! Well played, both of you!',
-  'You win! What clever hopping!', 'Last penguin standing! Hooray!', 'You planned that so well!', 'Splash! That was close. Look for the side with more ice!', 'Plop! That is part of the fun. Try a different way!', 'How about here? There is lots of ice that way.', 'Careful! That corner is a dead end. Are you sure?', 'Penguin Plop! Pick a game, or play with a friend.']);
+  'You win! What clever hopping!', 'Last penguin standing! Hooray!', 'You planned that so well!', 'Splash! Almost! Look for the side with more ice!', 'Plop! That is part of the fun. Try a different way!', 'How about here? There is lots of ice that way.', 'Careful! That corner is a dead end. Are you sure?', 'Penguin Plop! Pick a game, or play with a friend.']);
 // Small moving picture for the island on the home screen.
 export function badge(c, t) { const u = (t * .6) % 2, a = u < 1 ? u : 2 - u; put(c, tileSprite('thin'), -44, 36, .8); put(c, tileSprite('thin'), 44, 36, .8); const x = lerp(-44, 44, clamp(a * 1.6 - .3, 0, 1)); peng(c, 'you', x, 30 - Math.sin(clamp(a * 1.6 - .3, 0, 1) * Math.PI) * 34, .52, { t, flip: u < 1 ? 1 : -1, mood: 'joy' }); }
 export { head, light, INK, pips };

@@ -1,13 +1,13 @@
 // Made by tools/build_sw.py. Do not change by hand.
 // Saves every file of the games on the tablet, then serves them from there: no internet needed.
-const VERSION = 'db38d569', BYTES = 8972227;
+const VERSION = '9f81ebec', BYTES = 8970375;
 const FILES = {
   "assets/icons/icon-180.png": ["0ee5171368c8e00e", 26689],
   "assets/icons/icon-192.png": ["35d361d9bbd2801d", 30633],
   "assets/icons/icon-512.png": ["8375acf68b0b8476", 123866],
   "assets/icons/maskable-512.png": ["9a92efb3ff1cde0f", 102496],
-  "assets/voice/index.json": ["cc9228e4bc2dd66c", 43538],
-  "assets/voice/voice.bin": ["d33edf8dce9761d4", 7851420],
+  "assets/voice/index.json": ["814d69c1ba7db010", 44154],
+  "assets/voice/voice.bin": ["616627ddd3b8fd5c", 7848960],
   "index.html": ["1888313a54bc89c2", 1553],
   "js/core/audio.js": ["321bfcd3d280d845", 26229],
   "js/core/cast.js": ["6d8c078ab8ec8328", 24492],
@@ -27,10 +27,10 @@ const FILES = {
   "js/games/bricks.js": ["255b205202ca4ed6", 56052],
   "js/games/leaf.js": ["30c47cc97217f464", 38710],
   "js/games/monster.js": ["504c2306e5a3f2a9", 38196],
-  "js/games/penguins.js": ["89104a4f3abeda9e", 26467],
-  "js/games/robot.js": ["002dc408b0f337a6", 36833],
+  "js/games/penguins.js": ["5c84942fb403d4c3", 26451],
+  "js/games/robot.js": ["610568264c7f7119", 36829],
   "js/games/roly.js": ["84b6ab77d74ba748", 33027],
-  "js/games/school.js": ["883f4ca375744fa0", 59271],
+  "js/games/school.js": ["0a675b95550217e6", 59283],
   "js/games/town.js": ["a292b6d2550da4d9", 76581],
   "js/games/train.js": ["3e7f67c8d71a3f72", 50898],
   "js/games/workshop.js": ["668addf8cf2ebd24", 58786],
