@@ -1,0 +1,77 @@
+# Wonder Islands
+
+**Ten thinking games for children aged 4 to 6, in one tablet app. Install it once, then play with no internet.**
+
+![The home screen: ten floating islands, one for each game](docs/img/home.jpg)
+
+- **Works offline.** The whole app is 8.5 MB and is saved on the tablet the first time you open it.
+- **Made to think, not to hook.** No coins, no countdowns, no "come back tomorrow". Every level ends with a calm place to stop.
+- **No reading needed.** A storyteller reads every task aloud, and a hand shows what to do when a child is stuck.
+- **Mistakes are fine.** Nobody loses lives. Things go wrong in a funny way, and the child tries again.
+- **Private.** No ads, no accounts, no purchases. The games send nothing anywhere; stars and drawings stay on the tablet.
+
+## Put it on a tablet
+
+The address is **https://maozha.github.io/tablet-games/**
+
+It works once GitHub Pages is switched on for this repository: *Settings → Pages → Branch: `main`, folder `/ (root)` → Save*. With a free GitHub account the repository has to be public for that.
+
+**iPad**
+
+1. Open the address in Safari.
+2. Tap the Share button, then **Add to Home Screen**, then **Add**.
+3. Open the new Wonder Islands icon once **while the iPad is still online**.
+4. Hold the gear in the corner for a moment and wait for the green line: *Everything is saved. Ready to play offline.*
+
+**Android tablet**
+
+1. Open the address in Chrome.
+2. Tap the three dots, then **Install app** or **Add to Home screen**.
+3. Open the new Wonder Islands icon once **while the tablet is still online**, and check for the same green line.
+
+After that you can turn the internet off for good. If the tablet goes online again later, it quietly fetches new versions of the games.
+
+## The ten games
+
+| | |
+|---|---|
+| <img src="docs/img/town.jpg" width="420" alt="Cozy Town: a doll's house with animals in the bed, bath and on the sofa"> | **Cozy Town**<br>*Pretend play and storytelling*<br>A house, a park, a main street and the moon, full of things that really work: cook, go shopping, dress up, look after a patient, grow flowers, toast marshmallows. Story cards give ideas. The camera saves pictures in a book, so the child can tell the story back to you. |
+| <img src="docs/img/school.jpg" width="420" alt="Treehouse School: what does Frog need when it rains?"> | **Treehouse School**<br>*Mini-games on school subjects*<br>Eight lessons: sink or float, mixing colours, animals and their homes and food, dressing for the weather, feelings, putting stories in order, building with shapes, and making music with songbirds. |
+| <img src="docs/img/bricks.jpg" width="420" alt="Brick Buddies: a castle with a face, built from 3D bricks"> | **Brick Buddies**<br>*Building*<br>Real 3D bricks. Follow the picture plan to build twelve friends, from a duck to a castle, and watch them come alive. Or build anything you like. |
+| <img src="docs/img/penguins.jpg" width="420" alt="Penguin Plop: two penguins on melting ice tiles"> | **Penguin Plop**<br>*Strategy board game*<br>Every tile sinks after you leave it. Where will you hop so that you can still move, and the other penguin cannot? Twelve games against five characters who play better and better, or two players on one tablet. |
+| <img src="docs/img/train.jpg" width="420" alt="Riddle Railway: a train with animals drives into a tunnel"> | **Riddle Railway**<br>*Memory, patterns and riddles*<br>72 puzzles of twelve kinds along the track: patterns, pairs, odd one out, who went into the tunnel first, scales, shadows, spoken riddles and more. |
+| <img src="docs/img/robot.jpg" width="420" alt="Beep's Garden: a robot, a key and a gate, with blocks for a program"> | **Beep's Garden**<br>*First coding*<br>Put arrows in a row, press Go, and Beep the robot does exactly what you said. Thirty gardens lead from simple steps to loops, and then to finding the mistake in somebody else's program. |
+| <img src="docs/img/monster.jpg" width="420" alt="Letter Monster: a purple monster and letter cookies"> | **Letter Monster**<br>*Phonics and reading*<br>Trace letters, listen to their sounds, feed the monster the right cookie, build short words and read them. 28 letters and sounds, in the order many schools teach them. The monster can be dressed up. |
+| <img src="docs/img/roly.jpg" width="420" alt="Roly Rescue: a hedgehog, rocks and pins to pull"> | **Roly Rescue**<br>*Logic and physics puzzles*<br>Pull the pins to roll the hedgehog home. Which one first? Water puts out fire and grows plants, a rock fills a hole or presses a button. 24 puzzles. |
+| <img src="docs/img/leaf.jpg" width="420" alt="Caterpillar Bridges: caterpillars of length one, two and three fill gaps"> | **Caterpillar Bridges**<br>*Number sense*<br>A caterpillar of five is as long as a two and a three. Join them, slice them, and fill the gap exactly so that the ladybirds can cross. 72 bridges up to ten, and a garden for free play. |
+| <img src="docs/img/workshop.jpg" width="420" alt="Whizz-Bang Workshop: a fan, balls and a toaster"> | **Whizz-Bang Workshop**<br>*Machines and experiments*<br>Which ball can the wind carry? Place ramps, trampolines, fans, cannons and dominoes, press Go, and watch what happens. Twenty machines, and a table to invent your own. |
+
+## For grown-ups
+
+Hold the gear on the home screen for a moment. There you can
+
+- see whether everything is saved for offline play,
+- turn the music, sounds, storyteller and written words on or off,
+- set a play time. The animals go to sleep when it is over, but only at the end of a level,
+- see how far your child is, open every level, or start all games again,
+- find out how to lock the tablet to this one app (Guided Access on an iPad, App pinning on Android).
+
+The best way to play is together. Ask "What do you think will happen?" and "How did you find out?".
+
+## Good to know
+
+- All games are in English.
+- All pictures, animations, music and sound effects are made by the code in this repository.
+- The storyteller was recorded with the speech voices that are built into Windows. If you ever want to sell the games, check Microsoft's terms for that first, or put another voice in; [tools/voice](tools/voice) can build a new voice pack.
+- Tested in a desktop browser at tablet size, with every level played through automatically, and with the connection cut after installing. Not yet tested on a real iPad or Android tablet.
+
+## For developers
+
+Plain JavaScript modules: no frameworks, no build step, nothing to install except Python 3 for the small tools.
+
+```
+python tools/devserver.py        # then open http://localhost:8377/
+python tools/build_sw.py         # after any change, before publishing
+```
+
+`tools/build_sw.py` writes `sw.js`, the list of files (with checksums) that every tablet saves. Forget it and tablets keep the old version. How the code is organised, how to run the automatic play-test and how to record the voice again is in [docs/ENGINE.md](docs/ENGINE.md).

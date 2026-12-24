@@ -1,0 +1,28 @@
+{
+  "name": "Wonder Islands",
+  "short_name": "Wonder Islands",
+  "description": "Ten thinking games for ages 4 to 6. Install once, then play with no internet.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#5bc4f5",
+  "theme_color": "#5bc4f5",
+  "categories": ["kids", "education", "games"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "docs/img/home.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Ten islands, ten games" },
+    { "src": "docs/img/town.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Cozy Town: pretend play and stories" },
+    { "src": "docs/img/bricks.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Brick Buddies: building in 3D" },
+    { "src": "docs/img/penguins.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Penguin Plop: a first board game" },
+    { "src": "docs/img/monster.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Letter Monster: letters and first words" },
+    { "src": "docs/img/workshop.jpg", "sizes": "1180x820", "type": "image/jpeg", "label": "Whizz-Bang Workshop: machines and experiments" }
+  ]
+}
