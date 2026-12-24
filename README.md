@@ -14,7 +14,7 @@
 
 The address is **https://maozha.github.io/tablet-games/**
 
-It works once GitHub Pages is switched on for this repository: *Settings → Pages → Branch: `main`, folder `/ (root)` → Save*. With a free GitHub account the repository has to be public for that.
+To try the games before installing them, open the same address in Chrome on a computer.
 
 **iPad**
 
@@ -134,4 +134,4 @@ python tools/devserver.py        # then open http://localhost:8377/
 python tools/build_sw.py         # after any change, before publishing
 ```
 
-`tools/build_sw.py` writes `sw.js`, the list of files (with checksums) that every tablet saves. Forget it and tablets keep the old version. How the code is organised, how to run the automatic play-test and how to record the voice again is in [docs/ENGINE.md](docs/ENGINE.md).
+`tools/build_sw.py` writes `sw.js`, the list of files (with checksums) that every tablet saves. Forget it and tablets keep the old version. GitHub Pages publishes the `main` branch, so a push to `main` puts the new version online within a few minutes. How the code is organised, how to run the automatic play-test and how to record the voice again is in [docs/ENGINE.md](docs/ENGINE.md).
